@@ -1,9 +1,16 @@
 import pygame
+# from animations import pacman_right
 from generate_board import print_background, generate_board, SCREEN_WIDTH, SCREEN_HEIGHT
+import spritesheet
+
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Pac-Man")
+
+animation_sprites = spritesheet.spritesheet("./sprites/character-spritesheet.png")
+
+pacman_right = pygame.transform.scale(animation_sprites.image_at((503, 337, 16, 16), (0, 0, 0)), (30,30))
 
 background = print_background()
 screen.blit(background, (0, 0))
@@ -16,7 +23,7 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.blit(background, (0, 0))
+    screen.blit(pacman_right, (30,30))
     generate_board(screen)
     pygame.display.flip()
 
