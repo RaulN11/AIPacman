@@ -1,7 +1,8 @@
 import pygame
 # from animations import pacman_right
-from generate_board import print_background, generate_board, SCREEN_WIDTH, SCREEN_HEIGHT
+from generate_board import print_background, generate_board, print_pellets
 import spritesheet
+from utils import *
 
 
 pygame.init()
@@ -23,8 +24,10 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    screen.blit(pacman_right, (30,30))
+    # screen.blit(pacman_right, (30,30))
     generate_board(screen)
+    print_pellets(screen)
+
     pygame.display.flip()
 
 pygame.quit()
