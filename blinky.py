@@ -47,7 +47,10 @@ class Blinky(Ghost):
     def find_target(self, pacman_x, pacman_y):
         tile_x = self.x // TILE_WIDTH
         tile_y = self.y // TILE_HEIGHT
-        current_pos=(tile_x, tile_y)
+        current_pos = (tile_x, tile_y)
+        tile_x_pacman = pacman_x // TILE_WIDTH
+        tile_y_pacman = pacman_y // TILE_HEIGHT
+        pacman_pos=(tile_x_pacman, tile_y_pacman)
 
         if self.state == Ghost.ghost_state.Scatter:
             self.resting = False
@@ -72,13 +75,16 @@ class Blinky(Ghost):
         elif self.state == Ghost.ghost_state.Chase:
             self.resting = False
             self.start_patrolling = False
-            return (pacman_x // TILE_WIDTH, pacman_y // TILE_HEIGHT)
+            return pacman_pos
 
         elif self.state == Ghost.ghost_state.Eaten:
             self.start_patrolling = False
             if current_pos == (14, 11):
                 self.resting = True
             return (14,11)
+        elif self.state == Ghost.ghost_state.Scared:
+            self.start_patrolling = False
+
         return None
 
 
@@ -116,3 +122,16 @@ class Blinky(Ghost):
                 self.state=Ghost.ghost_state.Chase
                 self.scared_timer=0
                 self.start_patrolling = False
+
+    def enter_eaten_mode(self):
+        if self.state != Ghost.ghost_state.Eaten:
+            self.state = Ghost.ghost_state.Eaten
+
+    def exit_eaten_mode(self):
+        if self.state == Ghost.ghost_state.Eaten:
+            tile_x = self.x // TILE_WIDTH
+            tile_y = self.y // TILE_HEIGHT
+            current_pos=(tile_x, tile_y)
+            if current_pos == (14, 11):
+                self.state=Ghost.ghost_state.Chase
+                self.state_timer=0

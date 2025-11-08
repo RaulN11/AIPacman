@@ -65,7 +65,6 @@ class Ghost(Player):
                                 self.direction = "eaten up"
                             break
 
-
                         if dx > 0:
                             self.direction = "right"
                         elif dx < 0:

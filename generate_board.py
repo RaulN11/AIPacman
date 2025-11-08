@@ -7,14 +7,14 @@ import pygame
 from board import boards, pellets
 from utils import *
 
+
 def print_background():
     background = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
     width, height = background.get_size()
     c1 = (50, 50, 50)
     c2 = (64, 64, 64)
 
-
-    #generating grid like backround
+    # generating grid like backround
     for x in range((width + TILE_WIDTH - 1) // TILE_WIDTH):
         for y in range((height + TILE_HEIGHT - 1) // TILE_HEIGHT):
             rect = (x * TILE_WIDTH, y * TILE_HEIGHT, TILE_WIDTH, TILE_HEIGHT)
@@ -25,16 +25,15 @@ def print_background():
 
 
 def generate_board(screen):
-    
     wall_thickness = 3
-    color='pink'
+    color = 'pink'
     for i, row in enumerate(boards):
         for j, cell in enumerate(row):
             x, y = j * TILE_WIDTH, i * TILE_HEIGHT
 
             # 3: Vertical Wall
             if cell == 3:
-                pygame.draw.line(screen, color, (x + HW, y), (x +  HW, y + TILE_HEIGHT), wall_thickness)
+                pygame.draw.line(screen, color, (x + HW, y), (x + HW, y + TILE_HEIGHT), wall_thickness)
 
             # 4: Horizontal Wall
             if cell == 4:
@@ -78,7 +77,7 @@ def print_pellets(screen):
         for j, cell in enumerate(row):
             x, y = j * TILE_WIDTH, i * TILE_HEIGHT
             center_x, center_y = x + HW, y + HH
-            
+
             if cell == 1:
                 # Small pellet
                 pygame.draw.circle(screen, 'white', (center_x, center_y), 4)

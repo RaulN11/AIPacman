@@ -4,11 +4,9 @@ import spritesheet
 from utils import *
 from game import Game
 
-
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Pac-Man")
-
 
 animation_sprites = spritesheet.spritesheet("./sprites/character-spritesheet.png")
 background = print_background()
@@ -34,7 +32,7 @@ while running:
     game.draw(screen)
 
     # print(game.score)
-    
+
     pygame.display.flip()
     clock.tick(10)
 

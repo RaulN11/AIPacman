@@ -1,15 +1,18 @@
 from board import boards
 from utils import *
 
+
 class Player:
 
     def __init__(self, x, y, direction):
         self.x = x
         self.y = y
         self.direction = direction
+
     def position(self, x, y):
         tile_x = int(x // TILE_WIDTH)
         tile_y = int(y // TILE_HEIGHT)
+
     def can_move(self, x, y):
         tile_x = int(x // TILE_WIDTH)
         tile_y = int(y // TILE_HEIGHT)
@@ -46,7 +49,7 @@ class Player:
             self.y = new_y
         else:
             print("Blocked:", new_y, self.y)
-    
+
     def move_player(self):
         match self.direction:
             case "right":
@@ -65,5 +68,3 @@ class Player:
                 self.move_up()
             case "eaten down":
                 self.move_down()
-
-
