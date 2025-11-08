@@ -77,10 +77,12 @@ class Blinky(Ghost):
         self.animation_timer = 0
         self.animation_speed = 1
 
-    def find_target(self, pacman_x, pacman_y):
+    def find_target(self, pacman):
         tile_x = self.x // TILE_WIDTH
         tile_y = self.y // TILE_HEIGHT
         current_pos = (tile_x, tile_y)
+        pacman_x = pacman.x
+        pacman_y = pacman.y
         tile_x_pacman = pacman_x // TILE_WIDTH
         tile_y_pacman = pacman_y // TILE_HEIGHT
         pacman_pos = (tile_x_pacman, tile_y_pacman)
@@ -119,51 +121,6 @@ class Blinky(Ghost):
             self.start_patrolling = False
 
         return None
-
-    def update_animation(self):
-        self.animation_timer += 1
-        if self.animation_timer >= self.animation_speed:
-            self.animation_timer = 0
-            self.frame_index = (self.frame_index + 1) % len(
-                self.sprites[self.direction]
-            )
-
-    def draw(self, screen):
-        screen.blit(
-            self.sprites[self.direction][self.frame_index], (self.x - 5, self.y - 5)
-        )
-
-    def update_state(self):
-        self.state_timer += 1
-        if self.state == Ghost.ghost_state.Scatter:
-            if self.state_timer >= self.state_duration["Scatter"]:
-                self.state = Ghost.ghost_state.Chase
-                self.state_timer = 0
-        elif self.state == Ghost.ghost_state.Chase:
-            if self.state_timer >= self.state_duration["Chase"]:
-                self.state = Ghost.ghost_state.Scatter
-                self.state_timer = 0
-
-    def enter_scared_mode(self):
-        if self.state != Ghost.ghost_state.Eaten:
-            self.state = Ghost.ghost_state.Scared
-            self.scared_timer = 100
-            if "scared" not in self.direction:
-                parts = self.direction.split(" ")
-                base = parts[-1] if parts else "right"
-                self.direction = f"scared {base}"
-
-    def exit_scared_mode(self):
-        if self.state == Ghost.ghost_state.Scared:
-            self.scared_timer -= 1
-            if self.scared_timer <= 0:
-                self.state = Ghost.ghost_state.Chase
-                self.scared_timer = 0
-                self.start_patrolling = False
-
-    def enter_eaten_mode(self):
-        if self.state != Ghost.ghost_state.Eaten:
-            self.state = Ghost.ghost_state.Eaten
 
     def exit_eaten_mode(self):
         if self.state == Ghost.ghost_state.Eaten:

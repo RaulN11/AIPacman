@@ -4,6 +4,8 @@ import pygame
 from board import pellets
 from generate_board import print_background, generate_board, print_pellets
 from blinky import Blinky
+
+from pinky import Pinky
 from ghost import Ghost
 
 
@@ -14,6 +16,7 @@ class Game:
 
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
         self.blinky = Blinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
+        self.pinky = Pinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
 
     def update(self, keys):
 
@@ -31,16 +34,23 @@ class Game:
         self.pacman.update_animation()
         self.pacman.move_player()
 
+        self.check_ghost_collision(self.blinky)
+        self.check_ghost_collision(self.pinky)
+        self.update_ghosts()
+
+    def update_ghosts(self):
         # blinky updates
         if self.blinky.state in (
             Ghost.ghost_state.Scatter,
             Ghost.ghost_state.Chase,
             Ghost.ghost_state.Eaten,
         ):
-            target = self.blinky.find_target(self.pacman.x, self.pacman.y)
+            target = self.blinky.find_target(self.pacman)
             self.blinky.update_ghost(target)
         elif self.blinky.state == Ghost.ghost_state.Scared:
             self.blinky.scared_move()
+
+        self.check_ghost_collision(self.blinky)
 
         # Always update animation and state after movement
         self.blinky.update_animation()
@@ -48,11 +58,35 @@ class Game:
         self.blinky.exit_scared_mode()
         self.blinky.exit_eaten_mode()
 
+        # Pinky updates
+        if self.pinky.state in (
+            Ghost.ghost_state.Scatter,
+            Ghost.ghost_state.Chase,
+            Ghost.ghost_state.Eaten,
+        ):
+            target = self.pinky.find_target(self.pacman)
+            self.pinky.update_ghost(target)
+        elif self.pinky.state == Ghost.ghost_state.Scared:
+            self.pinky.scared_move()
+
+        self.check_ghost_collision(self.pinky)
+
+        # Always update animation and state after movement
+        self.pinky.update_animation()
+        self.pinky.update_state()
+        self.pinky.exit_scared_mode()
+        self.pinky.exit_eaten_mode()
+
     def draw(self, screen):
         generate_board(screen)
         print_pellets(screen)
         self.pacman.draw(screen)
         self.blinky.draw(screen)
+        self.pinky.draw(screen)
+
+    def put_ghosts_in_scare_mode(self):
+        self.blinky.enter_scared_mode()
+        self.pinky.enter_scared_mode()
 
     def check_pellet_collision(self):
         tile_x = int(self.pacman.x // TILE_WIDTH)
@@ -65,21 +99,33 @@ class Game:
                 pellets[tile_y][tile_x] = 0
                 self.score += 10
             else:
-                self.blinky.enter_scared_mode()
+                self.put_ghosts_in_scare_mode()
                 pellets[tile_y][tile_x] = 0
                 self.score += 50
 
-    def pacman_done(self):
-        blinky_pos = (self.blinky.x // TILE_WIDTH, self.blinky.y // TILE_HEIGHT)
+    def check_ghost_collision(self, ghost):
+        ghost_pos = (ghost.x // TILE_WIDTH, ghost.y // TILE_HEIGHT)
         pacman_pos = (self.pacman.x // TILE_WIDTH, self.pacman.y // TILE_HEIGHT)
+
+        if ghost_pos == pacman_pos:
+            if ghost.state == Ghost.ghost_state.Scared:
+                self.score += 200
+                ghost.enter_eaten_mode()
+            elif ghost.state != Ghost.ghost_state.Eaten:
+
+                if self.lives <= 0:
+                    print("Game over bro")
+                    return True
+
+        return False
+
+    def pacman_done(self):
+        # Only check win condition
         if self.score == 2660:
             return True
-        if blinky_pos == pacman_pos:
-            if self.blinky.state == Ghost.ghost_state.Scared:
-                self.score += 200
-                self.blinky.enter_eaten_mode()
-            print("Lives: ", self.lives + 1)
-            if not self.lives:
-                return True
+
+        # Check if game over due to no lives
+        if self.lives <= 0:
+            return True
 
         return False

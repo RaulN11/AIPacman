@@ -10,7 +10,7 @@ class Ghost(Player):
     ghost_state = Enum("State", ["Scatter", "Chase", "Scared", "Eaten"])
 
     def __init__(self, x, y, state):
-        super().__init__(x, y, "Scatter")
+        super().__init__(x, y, "left")
         self.state = self.ghost_state[state]
         self.target = None
         self.start_patrolling = False
@@ -41,57 +41,56 @@ class Ghost(Player):
         tile_x = self.x // TILE_WIDTH
         tile_y = self.y // TILE_HEIGHT
 
-        if self.x == tile_x * TILE_WIDTH and self.y == tile_y * TILE_HEIGHT:
-            start = (tile_x, tile_y)
-            end = target
+        start = (tile_x, tile_y)
+        end = target
 
-            if start != end:
-                queue = deque([start])
-                visited = {start}
-                came_from = {}
-                while queue:
-                    current = queue.popleft()
+        if start != end:
+            queue = deque([start])
+            visited = {start}
+            came_from = {}
+            while queue:
+                current = queue.popleft()
 
-                    if current == end:
-                        while came_from[current] != start:
-                            current = came_from[current]
+                if current == end:
+                    while came_from[current] != start:
+                        current = came_from[current]
 
-                        dx = current[0] - start[0]
-                        dy = current[1] - start[1]
+                    dx = current[0] - start[0]
+                    dy = current[1] - start[1]
 
-                        if self.state == Ghost.ghost_state.Eaten:
-                            if dx > 0:
-                                self.direction = "eaten right"
-                            elif dx < 0:
-                                self.direction = "eaten left"
-                            elif dy > 0:
-                                self.direction = "eaten down"
-                            elif dy < 0:
-                                self.direction = "eaten up"
-                            break
-
+                    if self.state == Ghost.ghost_state.Eaten:
                         if dx > 0:
-                            self.direction = "right"
+                            self.direction = "eaten right"
                         elif dx < 0:
-                            self.direction = "left"
+                            self.direction = "eaten left"
                         elif dy > 0:
-                            self.direction = "down"
+                            self.direction = "eaten down"
                         elif dy < 0:
-                            self.direction = "up"
+                            self.direction = "eaten up"
                         break
 
-                    for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
-                        neighbor = (current[0] + dx, current[1] + dy)
-                        nx, ny = neighbor
-                        if (
-                            neighbor not in visited
-                            and 0 <= ny < len(boards)
-                            and 0 <= nx < len(boards[0])
-                            and boards[ny][nx] in (0, 9)
-                        ):
-                            visited.add(neighbor)
-                            came_from[neighbor] = current
-                            queue.append(neighbor)
+                    if dx > 0:
+                        self.direction = "right"
+                    elif dx < 0:
+                        self.direction = "left"
+                    elif dy > 0:
+                        self.direction = "down"
+                    elif dy < 0:
+                        self.direction = "up"
+                    break
+
+                for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                    neighbor = (current[0] + dx, current[1] + dy)
+                    nx, ny = neighbor
+                    if (
+                        neighbor not in visited
+                        and 0 <= ny < len(boards)
+                        and 0 <= nx < len(boards[0])
+                        and boards[ny][nx] in (0, 9)
+                    ):
+                        visited.add(neighbor)
+                        came_from[neighbor] = current
+                        queue.append(neighbor)
         if not self.resting:
             self.move_player()
 
@@ -151,3 +150,48 @@ class Ghost(Player):
                     self.direction = "scared up"
 
         self.move_player()
+
+    def update_animation(self):
+        self.animation_timer += 1
+        if self.animation_timer >= self.animation_speed:
+            self.animation_timer = 0
+            self.frame_index = (self.frame_index + 1) % len(
+                self.sprites[self.direction]
+            )
+
+    def draw(self, screen):
+        screen.blit(
+            self.sprites[self.direction][self.frame_index], (self.x - 5, self.y - 5)
+        )
+
+    def update_state(self):
+        self.state_timer += 1
+        if self.state == Ghost.ghost_state.Scatter:
+            if self.state_timer >= self.state_duration["Scatter"]:
+                self.state = Ghost.ghost_state.Chase
+                self.state_timer = 0
+        elif self.state == Ghost.ghost_state.Chase:
+            if self.state_timer >= self.state_duration["Chase"]:
+                self.state = Ghost.ghost_state.Scatter
+                self.state_timer = 0
+
+    def enter_scared_mode(self):
+        if self.state != Ghost.ghost_state.Eaten:
+            self.state = Ghost.ghost_state.Scared
+            self.scared_timer = 100
+            if "scared" not in self.direction:
+                parts = self.direction.split(" ")
+                base = parts[-1] if parts else "right"
+                self.direction = f"scared {base}"
+
+    def exit_scared_mode(self):
+        if self.state == Ghost.ghost_state.Scared:
+            self.scared_timer -= 1
+            if self.scared_timer <= 0:
+                self.state = Ghost.ghost_state.Chase
+                self.scared_timer = 0
+                self.start_patrolling = False
+
+    def enter_eaten_mode(self):
+        if self.state != Ghost.ghost_state.Eaten:
+            self.state = Ghost.ghost_state.Eaten
