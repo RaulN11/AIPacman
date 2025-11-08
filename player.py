@@ -9,9 +9,10 @@ class Player:
         self.y = y
         self.direction = direction
 
-    def position(self, x, y):
-        tile_x = int(x // TILE_WIDTH)
-        tile_y = int(y // TILE_HEIGHT)
+    def position(self):
+        tile_x = int(self.x // TILE_WIDTH)
+        tile_y = int(self.y // TILE_HEIGHT)
+        return (tile_x, tile_y)
 
     def can_move(self, x, y):
         tile_x = int(x // TILE_WIDTH)
@@ -28,6 +29,14 @@ class Player:
         return boards[tile_y][tile_x] == 0
 
     def move_left(self):
+
+        # tunnel logic
+        current_position = self.position()
+        if current_position == (0, 14):
+            new_x = self.x + 27 * TILE_WIDTH
+            self.x = new_x
+            return
+
         new_x = self.x - TILE_WIDTH
         if self.can_move(new_x, self.y):
             self.x = new_x
@@ -35,6 +44,14 @@ class Player:
             print("Blocked:", new_x, self.y)
 
     def move_right(self):
+
+        # tunnel logic
+        current_position = self.position()
+        if current_position == (27, 14):
+            new_x = self.x - 27 * TILE_WIDTH
+            self.x = new_x
+            return
+
         new_x = self.x + TILE_WIDTH
         if self.can_move(new_x, self.y):
             self.x = new_x
