@@ -7,10 +7,10 @@ from collections import deque
 
 
 class Ghost(Player):
-    ghost_state = Enum('State', ['Scatter', 'Chase', 'Scared', 'Eaten'])
+    ghost_state = Enum("State", ["Scatter", "Chase", "Scared", "Eaten"])
 
     def __init__(self, x, y, state):
-        super().__init__(x, y, "scared")
+        super().__init__(x, y, "Scatter")
         self.state = self.ghost_state[state]
         self.target = None
         self.start_patrolling = False
@@ -20,7 +20,12 @@ class Ghost(Player):
         tile_x = int(x // TILE_WIDTH)
         tile_y = int(y // TILE_HEIGHT)
 
-        if tile_y < 0 or tile_y >= len(boards) or tile_x < 0 or tile_x >= len(boards[0]):
+        if (
+            tile_y < 0
+            or tile_y >= len(boards)
+            or tile_x < 0
+            or tile_x >= len(boards[0])
+        ):
             return False
 
         cell = boards[tile_y][tile_x]
@@ -78,12 +83,71 @@ class Ghost(Player):
                     for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
                         neighbor = (current[0] + dx, current[1] + dy)
                         nx, ny = neighbor
-                        if (neighbor not in visited and
-                                0 <= ny < len(boards) and
-                                0 <= nx < len(boards[0]) and
-                                boards[ny][nx] in (0, 9)):
+                        if (
+                            neighbor not in visited
+                            and 0 <= ny < len(boards)
+                            and 0 <= nx < len(boards[0])
+                            and boards[ny][nx] in (0, 9)
+                        ):
                             visited.add(neighbor)
                             came_from[neighbor] = current
                             queue.append(neighbor)
         if not self.resting:
             self.move_player()
+
+    def is_at_intersection(self):
+        tile_x = self.x // TILE_WIDTH
+        tile_y = self.y // TILE_HEIGHT
+        num_of_neighbors = 0
+
+        if boards[tile_y][tile_x + 1] == 0:
+            num_of_neighbors += 1
+        if boards[tile_y][tile_x - 1] == 0:
+            num_of_neighbors += 1
+        if boards[tile_y + 1][tile_x] == 0:
+            num_of_neighbors += 1
+        if boards[tile_y - 1][tile_x] == 0:
+            num_of_neighbors += 1
+
+        return num_of_neighbors >= 2
+
+    def get_neighbors(self):
+        tile_x = self.x // TILE_WIDTH
+        tile_y = self.y // TILE_HEIGHT
+        neighbors = []
+
+        if boards[tile_y][tile_x + 1] == 0:
+            neighbors.append((tile_x + 1, tile_y))
+        if boards[tile_y][tile_x - 1] == 0:
+            neighbors.append((tile_x - 1, tile_y))
+        if boards[tile_y + 1][tile_x] == 0:
+            neighbors.append((tile_x, tile_y + 1))
+        if boards[tile_y - 1][tile_x] == 0:
+            neighbors.append((tile_x, tile_y - 1))
+
+        return neighbors
+
+    def scared_move(self):
+        import random
+
+        tile_x = self.x // TILE_WIDTH
+        tile_y = self.y // TILE_HEIGHT
+
+        if self.is_at_intersection():
+            neighbors = self.get_neighbors()
+            if neighbors:
+                next_tile = random.choice(neighbors)
+
+                dx = next_tile[0] - tile_x
+                dy = next_tile[1] - tile_y
+
+                if dx > 0 and self.direction != "scared left":
+                    self.direction = "scared right"
+                elif dx < 0 and self.direction != "scared right":
+                    self.direction = "scared left"
+                elif dy > 0 and self.direction != "scared up":
+                    self.direction = "scared down"
+                elif dy < 0 and self.direction != "scared down":
+                    self.direction = "scared up"
+
+        self.move_player()

@@ -26,12 +26,23 @@ class Game:
         elif keys[pygame.K_DOWN]:
             self.pacman.direction = "down"
 
+        # pacman updates
         self.check_pellet_collision()
         self.pacman.update_animation()
         self.pacman.move_player()
 
-        target = self.blinky.find_target(self.pacman.x, self.pacman.y)
-        self.blinky.update_ghost(target)
+        # blinky updates
+        if self.blinky.state in (
+            Ghost.ghost_state.Scatter,
+            Ghost.ghost_state.Chase,
+            Ghost.ghost_state.Eaten,
+        ):
+            target = self.blinky.find_target(self.pacman.x, self.pacman.y)
+            self.blinky.update_ghost(target)
+        elif self.blinky.state == Ghost.ghost_state.Scared:
+            self.blinky.scared_move()
+
+        # Always update animation and state after movement
         self.blinky.update_animation()
         self.blinky.update_state()
         self.blinky.exit_scared_mode()

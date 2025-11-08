@@ -17,7 +17,12 @@ class Player:
         tile_x = int(x // TILE_WIDTH)
         tile_y = int(y // TILE_HEIGHT)
 
-        if tile_y < 0 or tile_y >= len(boards) or tile_x < 0 or tile_x >= len(boards[0]):
+        if (
+            tile_y < 0
+            or tile_y >= len(boards)
+            or tile_x < 0
+            or tile_x >= len(boards[0])
+        ):
             return False
 
         return boards[tile_y][tile_x] == 0
@@ -51,7 +56,10 @@ class Player:
             print("Blocked:", new_y, self.y)
 
     def move_player(self):
-        match self.direction:
+        direction_parts = self.direction.split(" ")
+        base_direction = direction_parts[-1]
+
+        match base_direction:
             case "right":
                 self.move_right()
             case "left":
@@ -59,12 +67,4 @@ class Player:
             case "up":
                 self.move_up()
             case "down":
-                self.move_down()
-            case "eaten right":
-                self.move_right()
-            case "eaten left":
-                self.move_left()
-            case "eaten up":
-                self.move_up()
-            case "eaten down":
                 self.move_down()
