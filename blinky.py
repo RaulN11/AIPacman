@@ -30,8 +30,27 @@ class Blinky(Ghost):
         if self.state == Ghost.ghost_state.Scatter:
             tile_x = self.x // TILE_WIDTH
             tile_y = self.y // TILE_HEIGHT
-            return (26, 1)
+
+            if self.start_patrolling == False:
+
+                if (tile_x, tile_y) != (26, 1):
+                    return (26, 1)
+                if (tile_x, tile_y) == (26, 1):
+                    self.start_patrolling = True
+                    return (26, 5)
+            
+            if self.start_patrolling == True:
+                if(tile_x, tile_y) == (26, 5):
+                    return (21, 5)
+                if (tile_x, tile_y) == (21, 5):
+                    return (21, 1)
+                if (tile_x, tile_y) == (21, 1):
+                    return (26, 1)
+                if (tile_x, tile_y) == (26, 1):
+                    return (26, 5)
+            
         elif self.state == Ghost.ghost_state.Chase:
+            self.start_patrolling = False
             return (pacman_x//TILE_WIDTH, pacman_y//TILE_HEIGHT)
         return None
 

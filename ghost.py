@@ -13,6 +13,7 @@ class Ghost(Player):
         super().__init__(x, y, "right")
         self.state = self.ghost_state[state]
         self.target = None
+        self.start_patrolling = False
 
     def can_move(self, x, y):
         """Override to allow ghosts to move through ghost house gate"""

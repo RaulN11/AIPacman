@@ -13,7 +13,7 @@ class Game:
         self.game_over = False
 
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
-        self.blinky = Blinky(TILE_HEIGHT * 20, TILE_WIDTH * 23, spritesheet)
+        self.blinky = Blinky(TILE_HEIGHT * 13, TILE_WIDTH * 11, spritesheet)
 
 
 
@@ -33,6 +33,7 @@ class Game:
         self.check_pellet_collision()
         self.pacman.update_animation()
         self.pacman.move_player()
+
 
         target = self.blinky.find_target(self.pacman.x, self.pacman.y)
         self.blinky.update_ghost(target)
