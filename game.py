@@ -10,16 +10,13 @@ class Game:
     def __init__(self, spritesheet):
         self.score = 0
         self.lives = 3
-        self.game_over = False
 
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
-        self.blinky = Blinky(TILE_HEIGHT * 13, TILE_WIDTH * 11, spritesheet)
+        self.blinky = Blinky(TILE_HEIGHT * 14 , TILE_WIDTH * 11, spritesheet)
 
 
 
     def update(self, keys):
-        if self.game_over:
-            return
             
         if keys[pygame.K_LEFT]:
             self.pacman.direction = "left"
@@ -37,6 +34,7 @@ class Game:
 
         target = self.blinky.find_target(self.pacman.x, self.pacman.y)
         self.blinky.update_ghost(target)
+
         self.blinky.update_animation()
 
 
@@ -62,5 +60,18 @@ class Game:
                 pellets[tile_y][tile_x] = 0
                 self.score += 50
             
+    def pacman_done(self):
+        blinky_pos=(self.blinky.x//TILE_WIDTH, self.blinky.y//TILE_HEIGHT)
+        pacman_pos=(self.pacman.x//TILE_WIDTH, self.pacman.y//TILE_HEIGHT)
+        if self.score == 2660:
+            return True
+        if blinky_pos == pacman_pos:
+            self.lives -= 1
+            print("Lives: ", self.lives+1)
+            if not self.lives:
+                return True
+
+        return False
+
 
 

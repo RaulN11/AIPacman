@@ -18,16 +18,15 @@ game = Game(animation_sprites)
 screen.blit(background, (0, 0))
 pygame.display.flip()
 
-
-
-
 clock = pygame.time.Clock()
 running = True
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-    
+    if game.pacman_done():
+        pygame.quit()
+        running = False
     keys = pygame.key.get_pressed()
 
     game.update(keys)
@@ -37,6 +36,6 @@ while running:
     # print(game.score)
     
     pygame.display.flip()
-    clock.tick(10) 
+    clock.tick(10)
 
 pygame.quit()

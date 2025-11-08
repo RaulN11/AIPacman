@@ -57,4 +57,13 @@ class Player:
                 self.move_up()
             case "down":
                 self.move_down()
+            case "eaten right":
+                self.move_right()
+            case "eaten left":
+                self.move_left()
+            case "eaten up":
+                self.move_up()
+            case "eaten down":
+                self.move_down()
+
 

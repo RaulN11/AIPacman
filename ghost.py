@@ -10,13 +10,13 @@ class Ghost(Player):
     ghost_state = Enum('State', ['Scatter', 'Chase', 'Scared', 'Eaten'])
 
     def __init__(self, x, y, state):
-        super().__init__(x, y, "right")
+        super().__init__(x, y, "scared")
         self.state = self.ghost_state[state]
         self.target = None
         self.start_patrolling = False
+        self.resting = False
 
     def can_move(self, x, y):
-        """Override to allow ghosts to move through ghost house gate"""
         tile_x = int(x // TILE_WIDTH)
         tile_y = int(y // TILE_HEIGHT)
 
@@ -27,7 +27,6 @@ class Ghost(Player):
         return cell == 0 or cell == 9
 
     def update_ghost(self, target):
-        """BFS pathfinding and movement in one function"""
         self.target = target
 
         if target is None:
@@ -38,7 +37,6 @@ class Ghost(Player):
         tile_y = self.y // TILE_HEIGHT
 
         if self.x == tile_x * TILE_WIDTH and self.y == tile_y * TILE_HEIGHT:
-            # BFS to find next direction
             start = (tile_x, tile_y)
             end = target
 
@@ -46,19 +44,27 @@ class Ghost(Player):
                 queue = deque([start])
                 visited = {start}
                 came_from = {}
-
-                # BFS search
                 while queue:
                     current = queue.popleft()
 
                     if current == end:
-                        # Backtrack to find first step
                         while came_from[current] != start:
                             current = came_from[current]
 
-                        # Convert first step to direction
                         dx = current[0] - start[0]
                         dy = current[1] - start[1]
+
+                        if self.state == Ghost.ghost_state.Eaten:
+                            if dx > 0:
+                                self.direction = "eaten right"
+                            elif dx < 0:
+                                self.direction = "eaten left"
+                            elif dy > 0:
+                                self.direction = "eaten down"
+                            elif dy < 0:
+                                self.direction = "eaten up"
+                            break
+
 
                         if dx > 0:
                             self.direction = "right"
@@ -70,12 +76,9 @@ class Ghost(Player):
                             self.direction = "up"
                         break
 
-                    # Check 4 neighbors
                     for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
                         neighbor = (current[0] + dx, current[1] + dy)
                         nx, ny = neighbor
-
-                        # Validate neighbor
                         if (neighbor not in visited and
                                 0 <= ny < len(boards) and
                                 0 <= nx < len(boards[0]) and
@@ -83,5 +86,5 @@ class Ghost(Player):
                             visited.add(neighbor)
                             came_from[neighbor] = current
                             queue.append(neighbor)
-
-        self.move_player()
+        if not self.resting:
+            self.move_player()
