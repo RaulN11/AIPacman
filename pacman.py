@@ -5,13 +5,13 @@ import pygame
 
 
 class Pacman(Player):
-    def __init__(self, tile_x, tile_y, spritesheet):
+    def __init__(self, x, y, spritesheet):
 
         SPRITE_1 = pygame.transform.scale(spritesheet.image_at((503, 354, 16, 16), (0,0,0)), (SCALE_FACTOR, SCALE_FACTOR))
         SPRITE_2 = pygame.transform.scale(spritesheet.image_at((503, 337, 16, 16), (0,0,0)), (SCALE_FACTOR, SCALE_FACTOR))
         SPRITE_3 = pygame.transform.scale(spritesheet.image_at((503, 320, 16, 16), (0,0,0)), (SCALE_FACTOR, SCALE_FACTOR))
 
-        super().__init__(tile_x, tile_y, "stationary")
+        super().__init__(x, y, "stationary")
 
         self.sprites = {
             "stationary": [SPRITE_1, SPRITE_2, SPRITE_3],

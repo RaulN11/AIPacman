@@ -7,10 +7,9 @@ class Player:
         self.x = x
         self.y = y
         self.direction = direction
-
-    
-
-
+    def position(self, x, y):
+        tile_x = int(x // TILE_WIDTH)
+        tile_y = int(y // TILE_HEIGHT)
     def can_move(self, x, y):
         tile_x = int(x // TILE_WIDTH)
         tile_y = int(y // TILE_HEIGHT)
