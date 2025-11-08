@@ -30,7 +30,7 @@ class Pacman(Player):
         self.direction = "right"
         self.frame_index = 0
         self.animation_timer = 0
-        self.animation_speed = 3
+        self.animation_speed = 1
 
     def update_animation(self):
         self.animation_timer += 1
