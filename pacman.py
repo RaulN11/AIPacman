@@ -11,9 +11,10 @@ class Pacman(Player):
         SPRITE_2 = pygame.transform.scale(spritesheet.image_at((503, 337, 16, 16), (0,0,0)), (SCALE_FACTOR, SCALE_FACTOR))
         SPRITE_3 = pygame.transform.scale(spritesheet.image_at((503, 320, 16, 16), (0,0,0)), (SCALE_FACTOR, SCALE_FACTOR))
 
-        super().__init__(tile_x, tile_y)
+        super().__init__(tile_x, tile_y, "stationary")
 
         self.sprites = {
+            "stationary": [SPRITE_1, SPRITE_2, SPRITE_3],
             "right": [SPRITE_1, SPRITE_2, SPRITE_3],
             "left": [pygame.transform.rotate(SPRITE_1, ROTATE_LEFT),
                      pygame.transform.rotate(SPRITE_2, ROTATE_LEFT),
@@ -25,9 +26,6 @@ class Pacman(Player):
                      pygame.transform.rotate(SPRITE_2, ROTATE_DOWN),
                      pygame.transform.rotate(SPRITE_3, ROTATE_DOWN)]
             }
-            
-        
-        self.direction = "right"
         self.frame_index = 0
         self.animation_timer = 0
         self.animation_speed = 1

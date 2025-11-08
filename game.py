@@ -21,19 +21,16 @@ class Game:
             
         if keys[pygame.K_LEFT]:
             self.pacman.direction = "left"
-            self.pacman.move_left()
         elif keys[pygame.K_RIGHT]:
             self.pacman.direction = "right"
-            self.pacman.move_right()
         elif keys[pygame.K_UP]:
             self.pacman.direction = "up"
-            self.pacman.move_up()
         elif keys[pygame.K_DOWN]:
             self.pacman.direction = "down"
-            self.pacman.move_down()
 
         self.check_pellet_collision()
         self.pacman.update_animation()
+        self.pacman.move_player()
 
 
     def draw(self, screen):
