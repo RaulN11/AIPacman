@@ -34,7 +34,7 @@ while running:
     screen.blit(background, (0, 0))
     game.draw(screen)
 
-    print(game.score)
+    # print(game.score)
     
     pygame.display.flip()
     clock.tick(10) 

@@ -57,3 +57,4 @@ class Player:
                 self.move_up()
             case "down":
                 self.move_down()
+

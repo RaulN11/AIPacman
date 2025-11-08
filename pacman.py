@@ -26,6 +26,7 @@ class Pacman(Player):
                      pygame.transform.rotate(SPRITE_2, ROTATE_DOWN),
                      pygame.transform.rotate(SPRITE_3, ROTATE_DOWN)]
             }
+
         self.frame_index = 0
         self.animation_timer = 0
         self.animation_speed = 1

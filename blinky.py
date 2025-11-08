@@ -1,15 +1,49 @@
 import pygame
-from spritesheet import *
 from utils import *
 from ghost import *
 
 class Blinky(Ghost):
-    def find_target(self):
-        if self.state == self.state.Scatter:
-            self.target = ()
-
-
-    def __init__(self, x, y, state, target):
+    def __init__(self, x, y, spritesheet):
         super().__init__(x,y,'Scatter')
-        self.target = self.find_target()
+        self.color = 'red'
+        RIGHT_1 = pygame.transform.scale(spritesheet.image_at((1, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        RIGHT_2 = pygame.transform.scale(spritesheet.image_at((18, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        UP_1 = pygame.transform.scale(spritesheet.image_at((103, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        UP_2 = pygame.transform.scale(spritesheet.image_at((120, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        DOWN_1 = pygame.transform.scale(spritesheet.image_at((35, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        DOWN_2 = pygame.transform.scale(spritesheet.image_at((52, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        LEFT_1 = pygame.transform.flip(RIGHT_1, True, False)
+        LEFT_2 = pygame.transform.flip(RIGHT_2, True, False)
+        self.sprites= {
+            'right':[RIGHT_1, RIGHT_2],
+            'left':[LEFT_1, LEFT_2],
+            'up':[UP_1, UP_2],
+            'down':[DOWN_1, DOWN_2],
+            'stationary':[LEFT_1, LEFT_2],
+        }
+        self.frame_index = 0
+        self.animation_timer = 0
+        self.animation_speed = 1
+
+
+    def find_target(self, pacman_x, pacman_y):
+        if self.state == Ghost.ghost_state.Scatter:
+            tile_x = self.x // TILE_WIDTH
+            tile_y = self.y // TILE_HEIGHT
+            return (26, 1)
+        elif self.state == Ghost.ghost_state.Chase:
+            return (pacman_x//TILE_WIDTH, pacman_y//TILE_HEIGHT)
+        return None
+
+
+    def update_animation(self):
+        self.animation_timer += 1
+        if self.animation_timer >= self.animation_speed:
+            self.animation_timer = 0
+            self.frame_index = (self.frame_index + 1) % len(self.sprites[self.direction])
+
+
+    def draw(self, screen):
+        screen.blit(self.sprites[self.direction][self.frame_index], (self.x - 5, self.y - 5))
+
 

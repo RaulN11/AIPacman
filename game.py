@@ -3,6 +3,7 @@ from utils import *
 import pygame
 from board import pellets
 from generate_board import print_background, generate_board, print_pellets
+from blinky import Blinky
 
 
 class Game: 
@@ -11,7 +12,8 @@ class Game:
         self.lives = 3
         self.game_over = False
 
-        self.pacman = pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
+        self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
+        self.blinky = Blinky(TILE_HEIGHT * 20, TILE_WIDTH * 23, spritesheet)
 
 
 
@@ -32,11 +34,17 @@ class Game:
         self.pacman.update_animation()
         self.pacman.move_player()
 
+        target = self.blinky.find_target(self.pacman.x, self.pacman.y)
+        self.blinky.update_ghost(target)
+        self.blinky.update_animation()
+
+
 
     def draw(self, screen):
         generate_board(screen)
         print_pellets(screen)
         self.pacman.draw(screen)
+        self.blinky.draw(screen)
 
 
     def check_pellet_collision(self):
