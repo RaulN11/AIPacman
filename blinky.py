@@ -4,8 +4,13 @@ from ghost import *
 
 class Blinky(Ghost):
     def __init__(self, x, y, spritesheet):
-        super().__init__(x,y,'Chase')
-        self.color = 'red'
+        super().__init__(x,y,'Scatter')
+        self.state_timer=0
+        self.scared_timer=0
+        self.state_duration={
+            'Chase': 200,
+            'Scatter': 70
+        }
 
         RIGHT_1 = pygame.transform.scale(spritesheet.image_at((1, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
         RIGHT_2 = pygame.transform.scale(spritesheet.image_at((18, 83, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
@@ -19,8 +24,8 @@ class Blinky(Ghost):
         EATEN_UP = pygame.transform.scale(spritesheet.image_at((269, 269, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
         EATEN_DOWN = pygame.transform.scale(spritesheet.image_at((235, 269, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
         EATEN_LEFT = pygame.transform.flip(EATEN_RIGHT, True, False)
-        SCARED_1=pygame.transform.scale(spritesheet.image_at((201, 195, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
-        SCARED_2 = pygame.transform.scale(spritesheet.image_at((218, 195, 16, 16), (0, 0, 0)),(SCALE_FACTOR, SCALE_FACTOR))
+        SCARED_1=pygame.transform.scale(spritesheet.image_at((201, 168, 16, 16), (0, 0, 0)), (SCALE_FACTOR, SCALE_FACTOR))
+        SCARED_2 = pygame.transform.scale(spritesheet.image_at((218, 168, 16, 16), (0, 0, 0)),(SCALE_FACTOR, SCALE_FACTOR))
 
         self.sprites= {
             'right':[RIGHT_1, RIGHT_2],
@@ -87,4 +92,27 @@ class Blinky(Ghost):
     def draw(self, screen):
         screen.blit(self.sprites[self.direction][self.frame_index], (self.x - 5, self.y - 5))
 
+    def update_state(self):
+        self.state_timer += 1
+        if self.state==Ghost.ghost_state.Scatter:
+            if self.state_timer >= self.state_duration['Scatter']:
+                self.state=Ghost.ghost_state.Chase
+                self.state_timer=0
+        elif self.state == Ghost.ghost_state.Chase:
+            if self.state_timer >= self.state_duration['Chase']:
+                self.state=Ghost.ghost_state.Scatter
+                self.state_timer=0
 
+    def enter_scared_mode(self):
+        if self.state != Ghost.ghost_state.Eaten:
+            self.state = Ghost.ghost_state.Scared
+            self.scared_timer = 100
+            self.direction='scared'
+
+    def exit_scared_mode(self):
+        if self.state == Ghost.ghost_state.Scared:
+            self.scared_timer -= 1
+            if self.scared_timer <= 0:
+                self.state=Ghost.ghost_state.Chase
+                self.scared_timer=0
+                self.start_patrolling = False

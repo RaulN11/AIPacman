@@ -34,8 +34,9 @@ class Game:
 
         target = self.blinky.find_target(self.pacman.x, self.pacman.y)
         self.blinky.update_ghost(target)
-
         self.blinky.update_animation()
+        self.blinky.update_state()
+        self.blinky.exit_scared_mode()
 
 
 
@@ -57,6 +58,7 @@ class Game:
                 pellets[tile_y][tile_x] = 0
                 self.score += 10
             else:
+                self.blinky.enter_scared_mode()
                 pellets[tile_y][tile_x] = 0
                 self.score += 50
             
@@ -66,7 +68,7 @@ class Game:
         if self.score == 2660:
             return True
         if blinky_pos == pacman_pos:
-            self.lives -= 1
+
             print("Lives: ", self.lives+1)
             if not self.lives:
                 return True
