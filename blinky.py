@@ -8,7 +8,6 @@ class Blinky(Ghost):
         super().__init__(x, y, "Scatter")
         self.state_timer = 0
         self.scared_timer = 0
-        self.state_duration = {"Chase": 200, "Scatter": 70}
 
         RIGHT_1 = pygame.transform.scale(
             spritesheet.image_at((1, 83, 16, 16), (0, 0, 0)),
@@ -130,3 +129,4 @@ class Blinky(Ghost):
             if current_pos == (14, 11):
                 self.state = Ghost.ghost_state.Chase
                 self.state_timer = 0
+                self.move_frequency = 7

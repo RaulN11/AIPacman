@@ -8,7 +8,6 @@ class Inky(Ghost):
         super().__init__(x, y, "Scatter")
         self.state_timer = 0
         self.scared_timer = 0
-        self.state_duration = {"Chase": 200, "Scatter": 150}
 
         RIGHT_1 = pygame.transform.scale(
             spritesheet.image_at((401, 83, 16, 16), (0, 0, 0)),
@@ -165,3 +164,4 @@ class Inky(Ghost):
             if current_pos == (14, 14):
                 self.state = Ghost.ghost_state.Chase
                 self.state_timer = 0
+                self.move_frequency = 7

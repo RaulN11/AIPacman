@@ -10,11 +10,13 @@ class Ghost(Player):
     ghost_state = Enum("State", ["Scatter", "Chase", "Scared", "Eaten"])
 
     def __init__(self, x, y, state):
+
         super().__init__(x, y, "left")
         self.state = self.ghost_state[state]
         self.target = None
         self.start_patrolling = False
         self.resting = False
+        self.state_duration = {"Chase": 1200, "Scatter": 420}
 
     def can_move(self, x, y):
         tile_x = int(x // TILE_WIDTH)
@@ -197,3 +199,4 @@ class Ghost(Player):
     def enter_eaten_mode(self):
         if self.state != Ghost.ghost_state.Eaten:
             self.state = Ghost.ghost_state.Eaten
+            self.move_frequency = 3

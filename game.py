@@ -6,6 +6,7 @@ from generate_board import print_background, generate_board, print_pellets
 from blinky import Blinky
 from inky import Inky
 from pinky import Pinky
+from clyde import Clyde
 from ghost import Ghost
 
 
@@ -18,11 +19,13 @@ class Game:
         self.blinky = Blinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
         self.pinky = Pinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
         self.inky = Inky(TILE_HEIGHT * 14, TILE_WIDTH * 13, spritesheet)
+        self.clyde = Clyde(TILE_HEIGHT * 14, TILE_WIDTH * 14, spritesheet)
 
         self.pacman.move_frequency = 5
         self.blinky.move_frequency = 7
         self.pinky.move_frequency = 7
         self.inky.move_frequency = 7
+        self.clyde.move_frequency = 7
 
     def update(self, keys):
 
@@ -103,6 +106,25 @@ class Game:
         self.inky.exit_scared_mode()
         self.inky.exit_eaten_mode()
 
+        # clyde updates
+        if self.clyde.state in (
+            Ghost.ghost_state.Scatter,
+            Ghost.ghost_state.Chase,
+            Ghost.ghost_state.Eaten,
+        ):
+            target = self.clyde.find_target(self.pacman)
+            self.clyde.update_ghost(target)
+        elif self.clyde.state == Ghost.ghost_state.Scared:
+            self.clyde.scared_move()
+
+        self.check_ghost_collision(self.clyde)
+
+        # Always update animation and state after movement
+        self.clyde.update_animation()
+        self.clyde.update_state()
+        self.clyde.exit_scared_mode()
+        self.clyde.exit_eaten_mode()
+
     def draw(self, screen):
         generate_board(screen)
         print_pellets(screen)
@@ -110,6 +132,7 @@ class Game:
         self.blinky.draw(screen)
         self.pinky.draw(screen)
         self.inky.draw(screen)
+        self.clyde.draw(screen)
 
     def put_ghosts_in_scare_mode(self):
         self.blinky.enter_scared_mode()
