@@ -179,10 +179,15 @@ class Ghost(Player):
                 self.state = Ghost.ghost_state.Scatter
                 self.state_timer = 0
 
+    def reset_state(self):
+        self.state == Ghost.ghost_state.Scatter
+        self.state_timer = 0
+
     def enter_scared_mode(self):
         if self.state != Ghost.ghost_state.Eaten:
             self.state = Ghost.ghost_state.Scared
-            self.scared_timer = 100
+            self.scared_timer = 480
+            self.move_frequency = 12
             if "scared" not in self.direction:
                 parts = self.direction.split(" ")
                 base = parts[-1] if parts else "right"
@@ -190,6 +195,7 @@ class Ghost(Player):
 
     def exit_scared_mode(self):
         if self.state == Ghost.ghost_state.Scared:
+            self.move_frequency = 7
             self.scared_timer -= 1
             if self.scared_timer <= 0:
                 self.state = Ghost.ghost_state.Chase

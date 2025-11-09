@@ -138,6 +138,7 @@ class Game:
         self.blinky.enter_scared_mode()
         self.pinky.enter_scared_mode()
         self.inky.enter_scared_mode()
+        self.clyde.enter_scared_mode()
 
     def check_pellet_collision(self):
         tile_x = int(self.pacman.x // TILE_WIDTH)
@@ -163,10 +164,11 @@ class Game:
                 self.score += 200
                 ghost.enter_eaten_mode()
             elif ghost.state != Ghost.ghost_state.Eaten:
-
+                self.lives -= 1
                 if self.lives <= 0:
-                    print("Game over bro")
                     return True
+                else:
+                    self.reset_positions()
 
         return False
 
@@ -178,3 +180,26 @@ class Game:
             return True
 
         return False
+
+    def reset_positions(self):
+        self.pacman.x = TILE_HEIGHT * 13
+        self.pacman.y = TILE_WIDTH * 23
+        self.pacman.direction = "stationary"
+
+        self.blinky.x = TILE_HEIGHT * 14
+        self.blinky.y = TILE_WIDTH * 11
+
+        self.pinky.x = TILE_HEIGHT * 14
+        self.pinky.y = TILE_WIDTH * 11
+
+        self.inky.x = TILE_HEIGHT * 14
+        self.inky.y = TILE_WIDTH * 13
+
+        self.clyde.x = TILE_HEIGHT * 14
+        self.clyde.y = TILE_WIDTH * 14
+
+        # Reset ghost states
+        self.blinky.reset_state()
+        self.pinky.reset_state()
+        self.inky.reset_state()
+        self.clyde.reset_state()
