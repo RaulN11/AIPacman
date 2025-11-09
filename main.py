@@ -34,6 +34,6 @@ while running:
     # print(game.score)
 
     pygame.display.flip()
-    clock.tick(10)
+    clock.tick(60)
 
 pygame.quit()

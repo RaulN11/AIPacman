@@ -41,7 +41,7 @@ class Pacman(Player):
 
         self.frame_index = 0
         self.animation_timer = 0
-        self.animation_speed = 1
+        self.animation_speed = ANIMATION_SPEED
 
     def update_animation(self):
         self.animation_timer += 1

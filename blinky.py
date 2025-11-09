@@ -75,7 +75,7 @@ class Blinky(Ghost):
         }
         self.frame_index = 0
         self.animation_timer = 0
-        self.animation_speed = 1
+        self.animation_speed = ANIMATION_SPEED
 
     def find_target(self, pacman):
         tile_x = self.x // TILE_WIDTH

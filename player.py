@@ -8,6 +8,8 @@ class Player:
         self.x = x
         self.y = y
         self.direction = direction
+        self.move_counter = 0
+        self.move_frequency = 6
 
     def position(self):
         tile_x = int(self.x // TILE_WIDTH)
@@ -73,15 +75,18 @@ class Player:
             print("Blocked:", new_y, self.y)
 
     def move_player(self):
-        direction_parts = self.direction.split(" ")
-        base_direction = direction_parts[-1]
+        self.move_counter += 1
+        if self.move_counter >= self.move_frequency:
+            self.move_counter = 0
+            direction_parts = self.direction.split(" ")
+            base_direction = direction_parts[-1]
 
-        match base_direction:
-            case "right":
-                self.move_right()
-            case "left":
-                self.move_left()
-            case "up":
-                self.move_up()
-            case "down":
-                self.move_down()
+            match base_direction:
+                case "right":
+                    self.move_right()
+                case "left":
+                    self.move_left()
+                case "up":
+                    self.move_up()
+                case "down":
+                    self.move_down()

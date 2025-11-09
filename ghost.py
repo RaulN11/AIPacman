@@ -99,13 +99,13 @@ class Ghost(Player):
         tile_y = self.y // TILE_HEIGHT
         num_of_neighbors = 0
 
-        if boards[tile_y][tile_x + 1] == 0:
+        if tile_x + 1 < len(boards[0]) and boards[tile_y][tile_x + 1] == 0:
             num_of_neighbors += 1
-        if boards[tile_y][tile_x - 1] == 0:
+        if tile_x - 1 >= 0 and boards[tile_y][tile_x - 1] == 0:
             num_of_neighbors += 1
-        if boards[tile_y + 1][tile_x] == 0:
+        if tile_y + 1 < len(boards) and boards[tile_y + 1][tile_x] == 0:
             num_of_neighbors += 1
-        if boards[tile_y - 1][tile_x] == 0:
+        if tile_y - 1 >= 0 and boards[tile_y - 1][tile_x] == 0:
             num_of_neighbors += 1
 
         return num_of_neighbors >= 2
@@ -114,14 +114,13 @@ class Ghost(Player):
         tile_x = self.x // TILE_WIDTH
         tile_y = self.y // TILE_HEIGHT
         neighbors = []
-
-        if boards[tile_y][tile_x + 1] == 0:
+        if tile_x + 1 < len(boards[0]) and boards[tile_y][tile_x + 1] == 0:
             neighbors.append((tile_x + 1, tile_y))
-        if boards[tile_y][tile_x - 1] == 0:
+        if tile_x - 1 >= 0 and boards[tile_y][tile_x - 1] == 0:
             neighbors.append((tile_x - 1, tile_y))
-        if boards[tile_y + 1][tile_x] == 0:
+        if tile_y + 1 < len(boards) and boards[tile_y + 1][tile_x] == 0:
             neighbors.append((tile_x, tile_y + 1))
-        if boards[tile_y - 1][tile_x] == 0:
+        if tile_y - 1 >= 0 and boards[tile_y - 1][tile_x] == 0:
             neighbors.append((tile_x, tile_y - 1))
 
         return neighbors
@@ -160,9 +159,12 @@ class Ghost(Player):
             )
 
     def draw(self, screen):
-        screen.blit(
-            self.sprites[self.direction][self.frame_index], (self.x - 5, self.y - 5)
-        )
+        num_frames = len(self.sprites[self.direction])
+        if num_frames > 0:
+            safe_index = self.frame_index % num_frames
+            screen.blit(
+                self.sprites[self.direction][safe_index], (self.x - 5, self.y - 5)
+            )
 
     def update_state(self):
         self.state_timer += 1

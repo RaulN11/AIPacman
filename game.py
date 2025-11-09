@@ -19,6 +19,11 @@ class Game:
         self.pinky = Pinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
         self.inky = Inky(TILE_HEIGHT * 14, TILE_WIDTH * 13, spritesheet)
 
+        self.pacman.move_frequency = 5
+        self.blinky.move_frequency = 7
+        self.pinky.move_frequency = 7
+        self.inky.move_frequency = 7
+
     def update(self, keys):
 
         if keys[pygame.K_LEFT]:
