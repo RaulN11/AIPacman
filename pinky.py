@@ -77,7 +77,7 @@ class Pinky(Ghost):
         self.animation_timer = 0
         self.animation_speed = 1
 
-    def find_target(self, pacman):
+    def find_target(self, pacman, board):
         tile_x = self.x // TILE_WIDTH
         tile_y = self.y // TILE_HEIGHT
         current_pos = (tile_x, tile_y)
@@ -112,15 +112,25 @@ class Pinky(Ghost):
             self.start_patrolling = False
             match pacman.direction:
                 case "right":
-                    return (tile_x_pacman + 4, tile_y_pacman)
+                    target_x = min(tile_x_pacman + 4, 26)
+                    target_y = tile_y_pacman
                 case "left":
-                    return (tile_x_pacman - 4, tile_y_pacman)
+                    target_x = max(tile_x_pacman - 4, 1)
+                    target_y = tile_y_pacman
                 case "down":
-                    return (tile_x_pacman, tile_y_pacman + 4)
+                    target_x = tile_x_pacman
+                    target_y = min(tile_y_pacman + 4, 29)
                 case "up":
-                    return (tile_x_pacman - 4, tile_y_pacman - 4)
+                    target_x = max(tile_x_pacman - 4, 1)
+                    target_y = max(tile_y_pacman - 4, 1)
+                case _:
+                    target_x = tile_x_pacman
+                    target_y = tile_y_pacman
 
-            return pacman_pos
+            if board[target_y][target_x] in [3, 4, 5, 6, 7, 8, 9]:
+                return pacman_pos
+
+            return (target_x, target_y)
 
         elif self.state == Ghost.ghost_state.Eaten:
             self.start_patrolling = False
@@ -133,6 +143,7 @@ class Pinky(Ghost):
         return None
 
     def exit_eaten_mode(self):
+
         if self.state == Ghost.ghost_state.Eaten:
             tile_x = self.x // TILE_WIDTH
             tile_y = self.y // TILE_HEIGHT

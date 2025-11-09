@@ -1,10 +1,10 @@
 from pacman import Pacman
 from utils import *
 import pygame
-from board import pellets
+from board import pellets, boards
 from generate_board import print_background, generate_board, print_pellets
 from blinky import Blinky
-
+from inky import Inky
 from pinky import Pinky
 from ghost import Ghost
 
@@ -17,6 +17,7 @@ class Game:
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
         self.blinky = Blinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
         self.pinky = Pinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
+        self.inky = Inky(TILE_HEIGHT * 14, TILE_WIDTH * 13, spritesheet)
 
     def update(self, keys):
 
@@ -36,6 +37,7 @@ class Game:
 
         self.check_ghost_collision(self.blinky)
         self.check_ghost_collision(self.pinky)
+        self.check_ghost_collision(self.inky)
         self.update_ghosts()
 
     def update_ghosts(self):
@@ -64,7 +66,7 @@ class Game:
             Ghost.ghost_state.Chase,
             Ghost.ghost_state.Eaten,
         ):
-            target = self.pinky.find_target(self.pacman)
+            target = self.pinky.find_target(self.pacman, boards)
             self.pinky.update_ghost(target)
         elif self.pinky.state == Ghost.ghost_state.Scared:
             self.pinky.scared_move()
@@ -77,16 +79,37 @@ class Game:
         self.pinky.exit_scared_mode()
         self.pinky.exit_eaten_mode()
 
+        # inky updates
+        if self.inky.state in (
+            Ghost.ghost_state.Scatter,
+            Ghost.ghost_state.Chase,
+            Ghost.ghost_state.Eaten,
+        ):
+            target = self.inky.find_target(self.pacman, self.blinky, boards)
+            self.inky.update_ghost(target)
+        elif self.inky.state == Ghost.ghost_state.Scared:
+            self.inky.scared_move()
+
+        self.check_ghost_collision(self.inky)
+
+        # Always update animation and state after movement
+        self.inky.update_animation()
+        self.inky.update_state()
+        self.inky.exit_scared_mode()
+        self.inky.exit_eaten_mode()
+
     def draw(self, screen):
         generate_board(screen)
         print_pellets(screen)
         self.pacman.draw(screen)
         self.blinky.draw(screen)
         self.pinky.draw(screen)
+        self.inky.draw(screen)
 
     def put_ghosts_in_scare_mode(self):
         self.blinky.enter_scared_mode()
         self.pinky.enter_scared_mode()
+        self.inky.enter_scared_mode()
 
     def check_pellet_collision(self):
         tile_x = int(self.pacman.x // TILE_WIDTH)
@@ -120,11 +143,9 @@ class Game:
         return False
 
     def pacman_done(self):
-        # Only check win condition
         if self.score == 2660:
             return True
 
-        # Check if game over due to no lives
         if self.lives <= 0:
             return True
 
