@@ -17,6 +17,54 @@ class Pacman(Player):
             spritesheet.image_at((503, 320, 16, 16), (0, 0, 0)),
             (SCALE_FACTOR, SCALE_FACTOR),
         )
+        EATEN_1= pygame.transform.scale(
+            spritesheet.image_at((401, 320, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_2 = pygame.transform.scale(
+            spritesheet.image_at((418, 320, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_3 = pygame.transform.scale(
+            spritesheet.image_at((435, 320, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_4 = pygame.transform.scale(
+            spritesheet.image_at((452, 320, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_5 = pygame.transform.scale(
+            spritesheet.image_at((469, 320, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_6 = pygame.transform.scale(
+            spritesheet.image_at((486, 320, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_7 = pygame.transform.scale(
+            spritesheet.image_at((401, 337, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_8 = pygame.transform.scale(
+            spritesheet.image_at((418, 337, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_9 = pygame.transform.scale(
+            spritesheet.image_at((435, 337, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_10 = pygame.transform.scale(
+            spritesheet.image_at((452, 337, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_11 = pygame.transform.scale(
+            spritesheet.image_at((469, 337, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
+        EATEN_12 = pygame.transform.scale(
+            spritesheet.image_at((486, 337, 16, 16), (0, 0, 0)),
+            (SCALE_FACTOR, SCALE_FACTOR),
+        )
         super().__init__(x, y, "stationary")
 
         self.sprites = {
@@ -37,6 +85,20 @@ class Pacman(Player):
                 pygame.transform.rotate(SPRITE_2, ROTATE_DOWN),
                 pygame.transform.rotate(SPRITE_3, ROTATE_DOWN),
             ],
+            "eaten":[
+                EATEN_1,
+                EATEN_2,
+                EATEN_3,
+                EATEN_4,
+                EATEN_5,
+                EATEN_6,
+                EATEN_7,
+                EATEN_8,
+                EATEN_9,
+                EATEN_10,
+                EATEN_11,
+                EATEN_12
+            ]
         }
 
         self.frame_index = 0
@@ -52,6 +114,10 @@ class Pacman(Player):
             )
 
     def draw(self, screen):
-        screen.blit(
-            self.sprites[self.direction][self.frame_index], (self.x - 5, self.y - 5)
-        )
+
+        num_frames = len(self.sprites[self.direction])
+        if num_frames > 0:
+            safe_index = self.frame_index % num_frames
+            screen.blit(
+                self.sprites[self.direction][safe_index], (self.x - 5, self.y - 5)
+            )

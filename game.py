@@ -14,6 +14,7 @@ class Game:
     def __init__(self, spritesheet):
         self.score = 0
         self.lives = 3
+        self.font = pygame.font.SysFont("arial", 24, bold=True)
 
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
         self.blinky = Blinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
@@ -27,7 +28,14 @@ class Game:
         self.inky.move_frequency = 7
         self.clyde.move_frequency = 7
 
+        self.pacman_died=False
+        self.death_stage = 0
+        self.death_timer = 0
+
     def update(self, keys):
+        if self.pacman_died:
+            self.start_death_sequence()
+            return
 
         if keys[pygame.K_LEFT]:
             self.pacman.direction = "left"
@@ -48,7 +56,28 @@ class Game:
         self.check_ghost_collision(self.inky)
         self.update_ghosts()
 
+    def start_death_sequence(self):
+        self.death_timer += 1
+        if self.death_stage == 1:
+            if self.death_timer >= 120:
+                self.death_stage = 2
+                self.death_timer = 0
+                self.pacman.direction = "eaten"
+        elif self.death_stage == 2:
+            self.pacman.update_animation()
+            if self.death_timer >= 50:
+                self.reset_positions()
+                self.death_stage = 3
+                self.death_timer = 0
+        elif self.death_stage == 3:
+            if self.death_timer >= 30:
+                self.pacman_died=False
+                self.death_stage = 0
+                self.death_timer = 0
+
     def update_ghosts(self):
+        if self.pacman_died:
+            return
         # blinky updates
         if self.blinky.state in (
             Ghost.ghost_state.Scatter,
@@ -129,10 +158,12 @@ class Game:
         generate_board(screen)
         print_pellets(screen)
         self.pacman.draw(screen)
-        self.blinky.draw(screen)
-        self.pinky.draw(screen)
-        self.inky.draw(screen)
-        self.clyde.draw(screen)
+        if not self.pacman_died or self.death_stage == 1:
+            self.blinky.draw(screen)
+            self.pinky.draw(screen)
+            self.inky.draw(screen)
+            self.clyde.draw(screen)
+        self.draw_lives_and_score(screen)
 
     def put_ghosts_in_scare_mode(self):
         self.blinky.enter_scared_mode()
@@ -168,12 +199,14 @@ class Game:
                 if self.lives <= 0:
                     return True
                 else:
-                    self.reset_positions()
+                    self.pacman_died=True
+                    self.death_stage = 1
+                    self.death_timer=0
 
         return False
 
     def pacman_done(self):
-        if self.score == 2660:
+        if self.score >= 2660:
             return True
 
         if self.lives <= 0:
@@ -203,3 +236,17 @@ class Game:
         self.pinky.reset_state()
         self.inky.reset_state()
         self.clyde.reset_state()
+
+    def draw_lives_and_score(self, screen):
+        score_text = self.font.render(f"SCORE: {self.score}", True, (255, 255, 255))
+        screen.blit(score_text, (400, TILE_HEIGHT * 31))
+        life_icon = self.pacman.sprites["right"][1]
+        start_x = 50
+        y_pos = TILE_HEIGHT * 31
+        spacing = 40
+        for i in range(self.lives):
+            screen.blit(life_icon, (start_x + i * spacing, y_pos))
+
+
+
+
