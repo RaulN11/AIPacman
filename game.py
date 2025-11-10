@@ -15,6 +15,7 @@ class Game:
         self.score = 0
         self.lives = 3
         self.font = pygame.font.SysFont("arial", 24, bold=True)
+        self.show_paths = False
 
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
         self.blinky = Blinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
@@ -23,14 +24,34 @@ class Game:
         self.clyde = Clyde(TILE_HEIGHT * 14, TILE_WIDTH * 14, spritesheet)
 
         self.pacman.move_frequency = 5
-        self.blinky.move_frequency = 7
-        self.pinky.move_frequency = 7
-        self.inky.move_frequency = 7
-        self.clyde.move_frequency = 7
+        self.blinky.move_frequency = 9
+        self.pinky.move_frequency = 9
+        self.inky.move_frequency = 9
+        self.clyde.move_frequency = 9
 
-        self.pacman_died=False
+        self.pacman_died = False
         self.death_stage = 0
         self.death_timer = 0
+
+        self.path_finding_mode = "bfs"
+        button_width = 100
+        button_height = 35
+        button_margin = 10
+
+        # buttons
+        self.button_font = pygame.font.SysFont("arial", 20, bold=True)
+        self.bfs_button_rect = pygame.Rect(
+            SCREEN_WIDTH - button_width - 5,
+            10,
+            button_width,
+            button_height,
+        )
+        self.dfs_button_rect = pygame.Rect(
+            SCREEN_WIDTH - button_width - 5,
+            10 + button_height + button_margin,
+            button_width,
+            button_height,
+        )
 
     def update(self, keys):
         if self.pacman_died:
@@ -45,6 +66,9 @@ class Game:
             self.pacman.direction = "up"
         elif keys[pygame.K_DOWN]:
             self.pacman.direction = "down"
+
+        if keys[pygame.K_p]:
+            self.show_paths = not self.show_paths
 
         # pacman updates
         self.check_pellet_collision()
@@ -71,7 +95,7 @@ class Game:
                 self.death_timer = 0
         elif self.death_stage == 3:
             if self.death_timer >= 30:
-                self.pacman_died=False
+                self.pacman_died = False
                 self.death_stage = 0
                 self.death_timer = 0
 
@@ -85,7 +109,10 @@ class Game:
             Ghost.ghost_state.Eaten,
         ):
             target = self.blinky.find_target(self.pacman)
-            self.blinky.update_ghost(target)
+            if self.path_finding_mode == "bfs":
+                self.blinky.update_ghost_bfs(target)
+            elif self.path_finding_mode == "dfs":
+                self.blinky.update_ghost_dfs(target)
         elif self.blinky.state == Ghost.ghost_state.Scared:
             self.blinky.scared_move()
 
@@ -104,7 +131,10 @@ class Game:
             Ghost.ghost_state.Eaten,
         ):
             target = self.pinky.find_target(self.pacman, boards)
-            self.pinky.update_ghost(target)
+            if self.path_finding_mode == "bfs":
+                self.pinky.update_ghost_bfs(target)
+            elif self.path_finding_mode == "dfs":
+                self.pinky.update_ghost_dfs(target)
         elif self.pinky.state == Ghost.ghost_state.Scared:
             self.pinky.scared_move()
 
@@ -123,7 +153,10 @@ class Game:
             Ghost.ghost_state.Eaten,
         ):
             target = self.inky.find_target(self.pacman, self.blinky, boards)
-            self.inky.update_ghost(target)
+            if self.path_finding_mode == "bfs":
+                self.inky.update_ghost_bfs(target)
+            elif self.path_finding_mode == "dfs":
+                self.inky.update_ghost_dfs(target)
         elif self.inky.state == Ghost.ghost_state.Scared:
             self.inky.scared_move()
 
@@ -142,7 +175,10 @@ class Game:
             Ghost.ghost_state.Eaten,
         ):
             target = self.clyde.find_target(self.pacman)
-            self.clyde.update_ghost(target)
+            if self.path_finding_mode == "bfs":
+                self.clyde.update_ghost_bfs(target)
+            elif self.path_finding_mode == "dfs":
+                self.clyde.update_ghost_dfs(target)
         elif self.clyde.state == Ghost.ghost_state.Scared:
             self.clyde.scared_move()
 
@@ -163,7 +199,10 @@ class Game:
             self.pinky.draw(screen)
             self.inky.draw(screen)
             self.clyde.draw(screen)
+        if self.show_paths:
+            self.draw_ghost_paths(screen)
         self.draw_lives_and_score(screen)
+        self.draw_pathfinding_buttons(screen)
 
     def put_ghosts_in_scare_mode(self):
         self.blinky.enter_scared_mode()
@@ -199,9 +238,9 @@ class Game:
                 if self.lives <= 0:
                     return True
                 else:
-                    self.pacman_died=True
+                    self.pacman_died = True
                     self.death_stage = 1
-                    self.death_timer=0
+                    self.death_timer = 0
 
         return False
 
@@ -247,6 +286,57 @@ class Game:
         for i in range(self.lives):
             screen.blit(life_icon, (start_x + i * spacing, y_pos))
 
+    def draw_pathfinding_buttons(self, screen):
+        if self.path_finding_mode == "bfs":
+            bfs_color = (0, 200, 255)
+            dfs_color = (100, 100, 100)
+        elif self.path_finding_mode == "dfs":
+            bfs_color = (100, 100, 100)
+            dfs_color = (255, 100, 100)
 
+        pygame.draw.rect(screen, bfs_color, self.bfs_button_rect, border_radius=8)
+        pygame.draw.rect(screen, dfs_color, self.dfs_button_rect, border_radius=8)
 
+        bfs_text = self.button_font.render("BFS", True, (255, 255, 255))
+        dfs_text = self.button_font.render("DFS", True, (255, 255, 255))
 
+        screen.blit(
+            bfs_text,
+            bfs_text.get_rect(center=self.bfs_button_rect.center),
+        )
+        screen.blit(
+            dfs_text,
+            dfs_text.get_rect(center=self.dfs_button_rect.center),
+        )
+
+    def draw_ghost_paths(self, screen):
+        tile_size = TILE_WIDTH
+        ghost_colors = {
+            "blinky": (255, 0, 0, 100),
+            "pinky": (255, 105, 180, 100),
+            "inky": (0, 255, 255, 100),
+            "clyde": (255, 165, 0, 100),
+        }
+
+        for ghost, color in [
+            (self.blinky, ghost_colors["blinky"]),
+            (self.pinky, ghost_colors["pinky"]),
+            (self.inky, ghost_colors["inky"]),
+            (self.clyde, ghost_colors["clyde"]),
+        ]:
+            if hasattr(ghost, "path") and ghost.path:
+                for tx, ty in ghost.path:
+                    rect = pygame.Rect(
+                        tx * tile_size, ty * tile_size, tile_size, tile_size
+                    )
+                    surface = pygame.Surface((tile_size, tile_size), pygame.SRCALPHA)
+                    surface.fill(color)
+                    screen.blit(surface, rect.topleft)
+
+    def handle_button_click(self, mouse_pos):
+        if self.bfs_button_rect.collidepoint(mouse_pos):
+            self.path_finding_mode = "bfs"
+            print(self.path_finding_mode)
+        elif self.dfs_button_rect.collidepoint(mouse_pos):
+            self.path_finding_mode = "dfs"
+            print(self.path_finding_mode)

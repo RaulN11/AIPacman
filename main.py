@@ -22,6 +22,9 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            mouse_pos = pygame.mouse.get_pos()
+            game.handle_button_click(mouse_pos)
     if game.pacman_done():
         pygame.quit()
         running = False
