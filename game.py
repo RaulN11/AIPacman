@@ -119,7 +119,8 @@ class Game:
 
         # autonomous mode
         else:
-            self.pacman_autonomous_move(boards, pellets)
+            if self.pacman_mode == "reflex agent":
+                self.pacman_reflex_move(boards, pellets)
 
         if keys[pygame.K_p]:
             self.show_paths = not self.show_paths
@@ -605,7 +606,7 @@ class Game:
 
         return max(scored_directions, key=lambda x: x[1])
 
-    def pacman_autonomous_move(self, boards, pellets):
+    def pacman_reflex_move(self, boards, pellets):
         # Get the best move based on current board state
         best_move = self.evaluate_state(boards, pellets)
 
