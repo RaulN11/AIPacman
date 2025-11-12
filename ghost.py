@@ -259,7 +259,7 @@ class Ghost(Player):
                 self.state_timer = 0
 
     def reset_state(self):
-        self.state == Ghost.ghost_state.Scatter
+        self.state = Ghost.ghost_state.Scatter
         self.state_timer = 0
 
     def enter_scared_mode(self):

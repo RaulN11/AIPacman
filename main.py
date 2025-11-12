@@ -26,8 +26,8 @@ while running:
             mouse_pos = pygame.mouse.get_pos()
             game.handle_button_click(mouse_pos)
     if game.pacman_done():
-        pygame.quit()
-        running = False
+        game.game_over = True
+
     keys = pygame.key.get_pressed()
 
     game.update(keys)
@@ -38,5 +38,3 @@ while running:
 
     pygame.display.flip()
     clock.tick(60)
-
-pygame.quit()

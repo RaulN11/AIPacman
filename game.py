@@ -16,6 +16,8 @@ class Game:
         self.lives = 3
         self.font = pygame.font.SysFont("arial", 24, bold=True)
         self.show_paths = False
+        self.game_over = False
+        self.game_over_font = pygame.font.SysFont("arial", 100, bold=True)
 
         self.pacman = Pacman(TILE_HEIGHT * 13, TILE_WIDTH * 23, spritesheet)
         self.blinky = Blinky(TILE_HEIGHT * 14, TILE_WIDTH * 11, spritesheet)
@@ -60,6 +62,9 @@ class Game:
         )
 
     def update(self, keys):
+        if self.game_over:
+            return
+
         if self.pacman_died:
             self.start_death_sequence()
             return
@@ -217,6 +222,12 @@ class Game:
             self.draw_ghost_paths(screen)
         self.draw_lives_and_score(screen)
         self.draw_pathfinding_buttons(screen)
+        if self.game_over:
+            game_over_text = self.game_over_font.render("GAME OVER", True, (255, 0, 0))
+            text_rect = game_over_text.get_rect(
+                center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+            )
+            screen.blit(game_over_text, text_rect)
 
     def put_ghosts_in_scare_mode(self):
         self.blinky.enter_scared_mode()
