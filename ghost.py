@@ -4,6 +4,7 @@ import pygame
 from utils import *
 from board import boards
 from collections import deque
+from queue import PriorityQueue
 
 
 class Ghost(Player):
@@ -284,3 +285,93 @@ class Ghost(Player):
         if self.state != Ghost.ghost_state.Eaten:
             self.state = Ghost.ghost_state.Eaten
             self.move_frequency = 3
+
+    def h_manhattan_distance(self, p1: tuple[int, int], p2: tuple[int, int]) -> float:
+        return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
+
+    def update_ghost_astar(self, target):
+        if target is None:
+            self.move_player()
+            return
+
+        start = (self.x // TILE_WIDTH, self.y // TILE_HEIGHT)
+        end = target
+
+        if start == end:
+            if not self.resting:
+                self.move_player()
+            return
+
+        open_heap = PriorityQueue()
+        count = 0
+        open_heap.put((0, count, start))
+
+        came_from = {}
+        g_score = {start: 0}
+        f_score = {start: self.h_manhattan_distance(start, end)}
+        in_open = {start}
+
+        while not open_heap.empty():
+            current = open_heap.get()[2]
+            in_open.remove(current)
+
+            if current == end:
+                # Reconstruct path
+                path = []
+                node = current
+                while node in came_from:
+                    path.append(node)
+                    node = came_from[node]
+                path.append(start)
+                path.reverse()
+                self.path = path
+
+                # Determine first move for direction
+                if len(path) > 1:
+                    next_tile = path[1]
+                    dx = next_tile[0] - start[0]
+                    dy = next_tile[1] - start[1]
+
+                    if self.state == Ghost.ghost_state.Eaten:
+                        if dx > 0:
+                            self.direction = "eaten right"
+                        elif dx < 0:
+                            self.direction = "eaten left"
+                        elif dy > 0:
+                            self.direction = "eaten down"
+                        elif dy < 0:
+                            self.direction = "eaten up"
+                    else:
+                        if dx > 0:
+                            self.direction = "right"
+                        elif dx < 0:
+                            self.direction = "left"
+                        elif dy > 0:
+                            self.direction = "down"
+                        elif dy < 0:
+                            self.direction = "up"
+                break
+
+            for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                neighbor = (current[0] + dx, current[1] + dy)
+                nx, ny = neighbor
+
+                if (
+                    0 <= ny < len(boards)
+                    and 0 <= nx < len(boards[0])
+                    and boards[ny][nx] in (0, 9)
+                ):
+                    tentative_g = g_score[current] + 1
+                    if tentative_g < g_score.get(neighbor, float("inf")):
+                        came_from[neighbor] = current
+                        g_score[neighbor] = tentative_g
+                        f_score[neighbor] = tentative_g + self.h_manhattan_distance(
+                            neighbor, end
+                        )
+                        if neighbor not in in_open:
+                            count += 1
+                            open_heap.put((f_score[neighbor], count, neighbor))
+                            in_open.add(neighbor)
+
+        if not self.resting:
+            self.move_player()

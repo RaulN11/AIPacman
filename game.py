@@ -52,6 +52,12 @@ class Game:
             button_width,
             button_height,
         )
+        self.astar_button_rect = pygame.Rect(
+            SCREEN_WIDTH - button_width - 5,
+            10 + 2 * (button_height + button_margin),
+            button_width,
+            button_height,
+        )
 
     def update(self, keys):
         if self.pacman_died:
@@ -113,6 +119,8 @@ class Game:
                 self.blinky.update_ghost_bfs(target)
             elif self.path_finding_mode == "dfs":
                 self.blinky.update_ghost_dfs(target)
+            elif self.path_finding_mode == "astar":
+                self.blinky.update_ghost_astar(target)
         elif self.blinky.state == Ghost.ghost_state.Scared:
             self.blinky.scared_move()
 
@@ -135,6 +143,8 @@ class Game:
                 self.pinky.update_ghost_bfs(target)
             elif self.path_finding_mode == "dfs":
                 self.pinky.update_ghost_dfs(target)
+            elif self.path_finding_mode == "astar":
+                self.pinky.update_ghost_astar(target)
         elif self.pinky.state == Ghost.ghost_state.Scared:
             self.pinky.scared_move()
 
@@ -157,6 +167,8 @@ class Game:
                 self.inky.update_ghost_bfs(target)
             elif self.path_finding_mode == "dfs":
                 self.inky.update_ghost_dfs(target)
+            elif self.path_finding_mode == "astar":
+                self.inky.update_ghost_astar(target)
         elif self.inky.state == Ghost.ghost_state.Scared:
             self.inky.scared_move()
 
@@ -179,6 +191,8 @@ class Game:
                 self.clyde.update_ghost_bfs(target)
             elif self.path_finding_mode == "dfs":
                 self.clyde.update_ghost_dfs(target)
+            elif self.path_finding_mode == "astar":
+                self.clyde.update_ghost_astar(target)
         elif self.clyde.state == Ghost.ghost_state.Scared:
             self.clyde.scared_move()
 
@@ -290,15 +304,23 @@ class Game:
         if self.path_finding_mode == "bfs":
             bfs_color = (0, 200, 255)
             dfs_color = (100, 100, 100)
+            astar_color = (100, 100, 100)
         elif self.path_finding_mode == "dfs":
             bfs_color = (100, 100, 100)
             dfs_color = (255, 100, 100)
+            astar_color = (100, 100, 100)
+        elif self.path_finding_mode == "astar":
+            bfs_color = (100, 100, 100)
+            dfs_color = (100, 100, 100)
+            astar_color = (100, 255, 100)
 
         pygame.draw.rect(screen, bfs_color, self.bfs_button_rect, border_radius=8)
         pygame.draw.rect(screen, dfs_color, self.dfs_button_rect, border_radius=8)
+        pygame.draw.rect(screen, astar_color, self.astar_button_rect, border_radius=8)
 
         bfs_text = self.button_font.render("BFS", True, (255, 255, 255))
         dfs_text = self.button_font.render("DFS", True, (255, 255, 255))
+        astar_text = self.button_font.render("A*", True, (255, 255, 255))
 
         screen.blit(
             bfs_text,
@@ -307,6 +329,10 @@ class Game:
         screen.blit(
             dfs_text,
             dfs_text.get_rect(center=self.dfs_button_rect.center),
+        )
+        screen.blit(
+            astar_text,
+            astar_text.get_rect(center=self.astar_button_rect.center),
         )
 
     def draw_ghost_paths(self, screen):
@@ -339,4 +365,7 @@ class Game:
             print(self.path_finding_mode)
         elif self.dfs_button_rect.collidepoint(mouse_pos):
             self.path_finding_mode = "dfs"
+            print(self.path_finding_mode)
+        elif self.astar_button_rect.collidepoint(mouse_pos):
+            self.path_finding_mode = "astar"
             print(self.path_finding_mode)
