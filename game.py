@@ -518,7 +518,7 @@ class Game:
             pellet_score = 0
             normal_pellet_score = 0
             can_move_score = 0
-            avg_pellet_score = 0
+            revisit_penalty = 0
 
             # Check if the direction is valid (not a wall)
             test_x, test_y = px, py
@@ -598,10 +598,14 @@ class Game:
                         )  # closer power pellets are weighted more
                     elif pellets[ny][nx] == 1:  # normal pellet
                         normal_pellet_score += (
-                            50 / i
+                            20 / i
                         )  # closer normal pellets are weighted more
 
-                # when in a local minimum where all directions are boring, gravitate towards average position of pellets
+            # Check if this move leads to a recently visited position
+            if 0 <= test_y < len(boards) and 0 <= test_x < len(boards[0]):
+                test_pos = (test_x, test_y)
+                if test_pos in self.pacman.position_history[-5:]:
+                    revisit_penalty = -100
 
             total_score = (
                 danger_score
@@ -609,11 +613,17 @@ class Game:
                 + pellet_score
                 + normal_pellet_score
                 + can_move_score
-                + avg_pellet_score
+                + revisit_penalty
             )
 
             scored_directions.append((direction, total_score))
             print(f"Direction: {direction}, Score: {total_score}")
+
+        # MOVED OUTSIDE THE LOOP - only add position once after choosing best direction
+        current_pos = (px, py)
+        self.pacman.position_history.append(current_pos)
+        if len(self.pacman.position_history) > self.pacman.max_history:
+            self.pacman.position_history.pop(0)
 
         return max(scored_directions, key=lambda x: x[1])
 

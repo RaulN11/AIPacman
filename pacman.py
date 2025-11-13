@@ -17,7 +17,7 @@ class Pacman(Player):
             spritesheet.image_at((503, 320, 16, 16), (0, 0, 0)),
             (SCALE_FACTOR, SCALE_FACTOR),
         )
-        EATEN_1= pygame.transform.scale(
+        EATEN_1 = pygame.transform.scale(
             spritesheet.image_at((401, 320, 16, 16), (0, 0, 0)),
             (SCALE_FACTOR, SCALE_FACTOR),
         )
@@ -85,7 +85,7 @@ class Pacman(Player):
                 pygame.transform.rotate(SPRITE_2, ROTATE_DOWN),
                 pygame.transform.rotate(SPRITE_3, ROTATE_DOWN),
             ],
-            "eaten":[
+            "eaten": [
                 EATEN_1,
                 EATEN_2,
                 EATEN_3,
@@ -97,13 +97,15 @@ class Pacman(Player):
                 EATEN_9,
                 EATEN_10,
                 EATEN_11,
-                EATEN_12
-            ]
+                EATEN_12,
+            ],
         }
 
         self.frame_index = 0
         self.animation_timer = 0
         self.animation_speed = ANIMATION_SPEED
+        self.position_history = []
+        self.max_history = 10
 
     def update_animation(self):
         self.animation_timer += 1
