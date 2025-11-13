@@ -1,3 +1,5 @@
+from xmlrpc.client import FastParser
+
 from player import Player
 from enum import Enum
 import pygame
@@ -251,16 +253,19 @@ class Ghost(Player):
         self.state_timer += 1
         if self.state == Ghost.ghost_state.Scatter:
             if self.state_timer >= self.state_duration["Scatter"]:
-                self.state = Ghost.ghost_state.Chase
                 self.state_timer = 0
+                self.state = Ghost.ghost_state.Chase
         elif self.state == Ghost.ghost_state.Chase:
             if self.state_timer >= self.state_duration["Chase"]:
-                self.state = Ghost.ghost_state.Scatter
                 self.state_timer = 0
+                self.state = Ghost.ghost_state.Scatter
 
     def reset_state(self):
         self.state = Ghost.ghost_state.Scatter
         self.state_timer = 0
+        self.scared_timer = 0
+        self.start_patrolling = False
+        self.resting = False
 
     def enter_scared_mode(self):
         if self.state != Ghost.ghost_state.Eaten:
