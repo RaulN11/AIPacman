@@ -313,14 +313,21 @@ class Game:
 
         return False
 
-    def pacman_done(self):
-        if self.score >= 2660:
+    def pacman_done(self, pellets):
+        if self.pellets_empty(pellets) >= 2660:
             return True
 
         if self.lives <= 0:
             return True
 
         return False
+
+    def pellets_empty(self, pellets):
+        for row in pellets:
+            for pellet in row:
+                if pellet in (1, 2):
+                    return False
+        return True
 
     def reset_positions(self):
         self.pacman.x = TILE_HEIGHT * 13
@@ -511,6 +518,7 @@ class Game:
             pellet_score = 0
             normal_pellet_score = 0
             can_move_score = 0
+            avg_pellet_score = 0
 
             # Check if the direction is valid (not a wall)
             test_x, test_y = px, py
@@ -560,13 +568,13 @@ class Game:
                 # scared ghosts = reward moving toward them
                 elif ghost.state == Ghost.ghost_state.Scared:
                     if direction == "left" and gy == py and gx < px:
-                        scared_ghost_score += 150 / (abs(dx) + 0.1)
+                        scared_ghost_score += 100 / (abs(dx) + 0.1)
                     elif direction == "right" and gy == py and gx > px:
-                        scared_ghost_score += 150 / (abs(dx) + 0.1)
+                        scared_ghost_score += 100 / (abs(dx) + 0.1)
                     elif direction == "up" and gx == px and gy < py:
-                        scared_ghost_score += 150 / (abs(dy) + 0.1)
+                        scared_ghost_score += 100 / (abs(dy) + 0.1)
                     elif direction == "down" and gx == px and gy > py:
-                        scared_ghost_score += 150 / (abs(dy) + 0.1)
+                        scared_ghost_score += 100 / (abs(dy) + 0.1)
 
             # next position checking for power pellets looking up to 5 tiles ahead
             for i in range(1, 6):
@@ -593,12 +601,15 @@ class Game:
                             50 / i
                         )  # closer normal pellets are weighted more
 
+                # when in a local minimum where all directions are boring, gravitate towards average position of pellets
+
             total_score = (
                 danger_score
                 + scared_ghost_score
                 + pellet_score
                 + normal_pellet_score
                 + can_move_score
+                + avg_pellet_score
             )
 
             scored_directions.append((direction, total_score))

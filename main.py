@@ -3,6 +3,7 @@ from generate_board import print_background
 import spritesheet
 from utils import *
 from game import Game
+from board import pellets
 
 pygame.init()
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -25,7 +26,7 @@ while running:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_pos = pygame.mouse.get_pos()
             game.handle_button_click(mouse_pos)
-    if game.pacman_done():
+    if game.pacman_done(pellets):
         game.game_over = True
 
     keys = pygame.key.get_pressed()
