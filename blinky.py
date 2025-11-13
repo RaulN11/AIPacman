@@ -130,3 +130,4 @@ class Blinky(Ghost):
                 self.state = Ghost.ghost_state.Chase
                 self.state_timer = 0
                 self.move_frequency = 7
+                self.resting = False

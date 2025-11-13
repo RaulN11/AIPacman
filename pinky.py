@@ -133,9 +133,9 @@ class Pinky(Ghost):
 
         elif self.state == Ghost.ghost_state.Eaten:
             self.start_patrolling = False
-            if current_pos == (12, 14):
+            if current_pos == (14, 14):
                 self.resting = True
-            return (12, 14)
+            return (14, 14)
         elif self.state == Ghost.ghost_state.Scared:
             self.start_patrolling = False
 
@@ -147,7 +147,7 @@ class Pinky(Ghost):
             tile_x = self.x // TILE_WIDTH
             tile_y = self.y // TILE_HEIGHT
             current_pos = (tile_x, tile_y)
-            if current_pos == (12, 14):
+            if current_pos == (14, 14):
                 self.state = Ghost.ghost_state.Chase
                 self.state_timer = 0
                 self.move_frequency = 7

@@ -119,5 +119,5 @@ class Pacman(Player):
         if num_frames > 0:
             safe_index = self.frame_index % num_frames
             screen.blit(
-                self.sprites[self.direction][safe_index], (self.x - 5, self.y - 5)
+                self.sprites[self.direction][safe_index], (self.x - 8, self.y - 8)
             )
