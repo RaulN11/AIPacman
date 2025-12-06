@@ -10,8 +10,206 @@ from clyde import Clyde
 from ghost import Ghost
 
 
+# lightweight game
+class GameState:
+
+    def __init__(self, game):
+        import copy
+
+        self.pellets = copy.deepcopy(game.pellets)
+        self.score = game.score
+        self.lives = game.lives
+
+        self.pacman_x = game.pacman.x
+        self.pacman_y = game.pacman.y
+        self.pacman_direction = game.pacman.direction
+
+        self.ghosts = []
+        for ghost in [game.blinky, game.pinky, game.inky, game.clyde]:
+            self.ghosts.append(
+                {
+                    "x": ghost.x,
+                    "y": ghost.y,
+                    "state": ghost.state,
+                    "name": ghost.__class__.__name__.lower(),
+                }
+            )
+
+    def get_pacman_tile_pos(self):
+        return (self.pacman_x // TILE_WIDTH, self.pacman_y // TILE_HEIGHT)
+
+    def apply_pacman_move(self, direction, boards):
+        px, py = self.get_pacman_tile_pos()
+        new_x, new_y = px, py
+
+        if direction == "left":
+            new_x -= 1
+        elif direction == "right":
+            new_x += 1
+        elif direction == "up":
+            new_y -= 1
+        elif direction == "down":
+            new_y += 1
+
+        # Check if move is valid (not a wall)
+        if 0 <= new_y < len(boards) and 0 <= new_x < len(boards[0]):
+            cell = boards[new_y][new_x]
+            if cell not in [3, 4, 5, 6, 7, 8]:  # not a wall
+                self.pacman_x = new_x * TILE_WIDTH
+                self.pacman_y = new_y * TILE_HEIGHT
+                self.pacman_direction = direction
+
+                # Collect pellets
+                if self.pellets[new_y][new_x] == 1:
+                    self.score += 10
+                    self.pellets[new_y][new_x] = 0
+                elif self.pellets[new_y][new_x] == 2:
+                    self.score += 50
+                    self.pellets[new_y][new_x] = 0
+                    # Set all ghosts to scared
+                    for ghost in self.ghosts:
+                        if ghost["state"] != Ghost.ghost_state.Eaten:
+                            ghost["state"] = Ghost.ghost_state.Scared
+
+    def apply_ghost_moves_simple(self, boards):
+        px, py = self.get_pacman_tile_pos()
+
+        for ghost in self.ghosts:
+            gx = ghost["x"] // TILE_WIDTH
+            gy = ghost["y"] // TILE_HEIGHT
+
+            # Skip eaten ghosts
+            if ghost["state"] == Ghost.ghost_state.Eaten:
+                continue
+
+            # Find valid neighboring tiles
+            possible_moves = []
+            for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                new_gx, new_gy = gx + dx, gy + dy
+                if 0 <= new_gy < len(boards) and 0 <= new_gx < len(boards[0]):
+                    if boards[new_gy][new_gx] in (0, 9):  # walkable
+                        possible_moves.append((new_gx, new_gy))
+
+            if possible_moves:
+                # Chase mode: move toward pacman
+                if ghost["state"] in (
+                    Ghost.ghost_state.Chase,
+                    Ghost.ghost_state.Scatter,
+                ):
+                    best_move = min(
+                        possible_moves,
+                        key=lambda pos: abs(pos[0] - px) + abs(pos[1] - py),
+                    )
+                    ghost["x"] = best_move[0] * TILE_WIDTH
+                    ghost["y"] = best_move[1] * TILE_HEIGHT
+                # Scared mode: move away from pacman
+                elif ghost["state"] == Ghost.ghost_state.Scared:
+                    best_move = max(
+                        possible_moves,
+                        key=lambda pos: abs(pos[0] - px) + abs(pos[1] - py),
+                    )
+                    ghost["x"] = best_move[0] * TILE_WIDTH
+                    ghost["y"] = best_move[1] * TILE_HEIGHT
+
+    def check_collisions(self):
+        px, py = self.get_pacman_tile_pos()
+
+        for ghost in self.ghosts:
+            gx = ghost["x"] // TILE_WIDTH
+            gy = ghost["y"] // TILE_HEIGHT
+
+            if (gx, gy) == (px, py):
+                if ghost["state"] == Ghost.ghost_state.Scared:
+                    self.score += 200
+                    ghost["state"] = Ghost.ghost_state.Eaten
+                elif ghost["state"] != Ghost.ghost_state.Eaten:
+                    self.lives -= 1
+                    return True  # Pacman died
+        return False
+
+    def is_terminal(self):
+        if self.lives <= 0:
+            return True
+
+        # Check if all pellets collected
+        for row in self.pellets:
+            for pellet in row:
+                if pellet in (1, 2):
+                    return False
+        return True
+
+    def evaluate(self):
+
+        # Game over check
+        if self.lives <= 0:
+            return -10000
+
+        px, py = self.get_pacman_tile_pos()
+
+        # Initialize scores (from your code)
+        danger_score = 0
+        scared_ghost_score = 0
+        pellet_score = 0
+        normal_pellet_score = 0
+
+        # === YOUR GHOST SCORING LOGIC ===
+        for ghost in self.ghosts:
+            gx = ghost["x"] // TILE_WIDTH
+            gy = ghost["y"] // TILE_HEIGHT
+
+            # Only consider ghosts that are not eaten
+            if ghost["state"] == Ghost.ghost_state.Eaten:
+                continue
+
+            dx = gx - px
+            dy = gy - py
+            distance = abs(dx) + abs(dy)
+
+            # Penalize based on closeness if dangerous
+            if ghost["state"] in (Ghost.ghost_state.Chase, Ghost.ghost_state.Scatter):
+                # Instead of checking direction, just use distance
+                danger_score -= 200 / (distance + 0.1)
+
+            # Reward being close to scared ghosts
+            elif ghost["state"] == Ghost.ghost_state.Scared:
+                scared_ghost_score += 100 / (distance + 0.1)
+
+        for direction_vector in [
+            (-1, 0),
+            (1, 0),
+            (0, -1),
+            (0, 1),
+        ]:  # left, right, up, down
+            for i in range(1, 6):
+                nx = px + direction_vector[0] * i
+                ny = py + direction_vector[1] * i
+
+                if 0 <= ny < len(self.pellets) and 0 <= nx < len(self.pellets[0]):
+                    if boards[ny][nx] in [3, 4, 5, 6, 7, 8]:
+                        break
+
+                    if self.pellets[ny][nx] == 2:  # power pellet
+                        pellet_score += 150 / i
+                    elif self.pellets[ny][nx] == 1:  # normal pellet
+                        normal_pellet_score += 20 / i
+
+        total_score = (
+            danger_score
+            + scared_ghost_score
+            + pellet_score
+            + normal_pellet_score
+            + self.score * 10
+        )
+
+        pellet_count = sum(1 for row in self.pellets for p in row if p in (1, 2))
+        total_score -= pellet_count * 2
+
+        return total_score
+
+
 class Game:
     def __init__(self, spritesheet, game_mode="manual"):
+        self.pellets = pellets
         self.score = 0
         self.lives = 3
         self.font = pygame.font.SysFont("arial", 24, bold=True)
@@ -120,7 +318,9 @@ class Game:
         # autonomous mode
         else:
             if self.pacman_mode == "reflex agent":
-                self.pacman_reflex_move(boards, pellets)
+                self.pacman_reflex_move(boards)
+            if self.pacman_mode == "minmax agent":
+                self.pacman_minimax_move(boards)
 
         if keys[pygame.K_p]:
             self.show_paths = not self.show_paths
@@ -283,15 +483,15 @@ class Game:
         tile_x = int(self.pacman.x // TILE_WIDTH)
         tile_y = int(self.pacman.y // TILE_HEIGHT)
 
-        pellet_code = pellets[tile_y][tile_x]
+        pellet_code = self.pellets[tile_y][tile_x]
 
         if pellet_code in (1, 2):
             if pellet_code == 1:
-                pellets[tile_y][tile_x] = 0
+                self.pellets[tile_y][tile_x] = 0
                 self.score += 10
             else:
                 self.put_ghosts_in_scare_mode()
-                pellets[tile_y][tile_x] = 0
+                self.pellets[tile_y][tile_x] = 0
                 self.score += 50
 
     def check_ghost_collision(self, ghost):
@@ -313,8 +513,8 @@ class Game:
 
         return False
 
-    def pacman_done(self, pellets):
-        if self.pellets_empty(pellets) >= 2660:
+    def pacman_done(self):
+        if self.pellets_empty() >= 2660:
             return True
 
         if self.lives <= 0:
@@ -322,8 +522,8 @@ class Game:
 
         return False
 
-    def pellets_empty(self, pellets):
-        for row in pellets:
+    def pellets_empty(self):
+        for row in self.pellets:
             for pellet in row:
                 if pellet in (1, 2):
                     return False
@@ -503,7 +703,7 @@ class Game:
 
         # -=--------------PACMAN AUTONOMOUS MOVEMENT --------------=-
 
-    def evaluate_state(self, boards, pellets):
+    def evaluate_state(self, boards):
         directions = ["left", "right", "up", "down"]
         scored_directions = []
 
@@ -576,7 +776,7 @@ class Game:
                     elif direction == "down" and gx == px and gy > py:
                         scared_ghost_score += 100 / (abs(dy) + 0.1)
 
-            # next position checking for power pellets looking up to 5 tiles ahead
+            # next position checking for power self.pellets looking up to 5 tiles ahead
             for i in range(1, 6):
                 nx, ny = px, py
                 if direction == "left":
@@ -592,14 +792,14 @@ class Game:
                     if boards[ny][nx] in [3, 4, 5, 6, 7, 8]:  # wall
                         break  # stop checking further in this direction
 
-                    if pellets[ny][nx] == 2:  # power pellet
+                    if self.pellets[ny][nx] == 2:  # power pellet
                         pellet_score += (
                             150 / i
-                        )  # closer power pellets are weighted more
-                    elif pellets[ny][nx] == 1:  # normal pellet
+                        )  # closer power self.pellets are weighted more
+                    elif self.pellets[ny][nx] == 1:  # normal pellet
                         normal_pellet_score += (
                             20 / i
-                        )  # closer normal pellets are weighted more
+                        )  # closer normal self.pellets are weighted more
 
             # Check if this move leads to a recently visited position
             if 0 <= test_y < len(boards) and 0 <= test_x < len(boards[0]):
@@ -619,7 +819,6 @@ class Game:
             scored_directions.append((direction, total_score))
             print(f"Direction: {direction}, Score: {total_score}")
 
-        # MOVED OUTSIDE THE LOOP - only add position once after choosing best direction
         current_pos = (px, py)
         self.pacman.position_history.append(current_pos)
         if len(self.pacman.position_history) > self.pacman.max_history:
@@ -627,9 +826,59 @@ class Game:
 
         return max(scored_directions, key=lambda x: x[1])
 
-    def pacman_reflex_move(self, boards, pellets):
+    def pacman_reflex_move(self, boards):
         # Get the best move based on current board state
-        best_move = self.evaluate_state(boards, pellets)
+        best_move = self.evaluate_state(boards)
 
         if best_move:
-            self.pacman.direction = best_move[0]  # 'left', 'right', 'up', or 'down'
+            self.pacman.direction = best_move[0]  # 'left', 'right', 'up', 'down'
+
+    def pacman_minimax_move(self, boards):
+        state = GameState(self)
+        best_direction = self.minimax(state, 3, True, boards)  # depth of 3
+
+        if best_direction:
+            self.pacman.direction = best_direction
+
+    def minimax(self, state, depth, maximizing_player, boards):
+        import copy
+
+        # Terminal conditions
+        if depth == 0 or state.is_terminal():
+            return state.evaluate()
+
+        if maximizing_player:
+            # Pacman's turn - maximize score
+            max_eval = float("-inf")
+            best_direction = None
+
+            for direction in ["left", "right", "up", "down"]:
+                # Create new state with this move
+                new_state = copy.deepcopy(state)
+                old_pos = new_state.get_pacman_tile_pos()
+                new_state.apply_pacman_move(direction, boards)
+                new_pos = new_state.get_pacman_tile_pos()
+
+                # Skip if move didn't actually change position (hit wall)
+                if old_pos == new_pos:
+                    continue
+
+                # Recursively evaluate this move
+                eval_score = self.minimax(new_state, depth - 1, False, boards)
+
+                if eval_score > max_eval:
+                    max_eval = eval_score
+                    best_direction = direction
+
+            # Return direction at top level, score at deeper levels
+            return best_direction if depth == 3 else max_eval
+        else:
+            # Ghosts' turn - minimize score
+            new_state = copy.deepcopy(state)
+            new_state.apply_ghost_moves_simple(boards)
+            died = new_state.check_collisions()
+
+            if died:
+                return -5000  # Heavy penalty for dying
+
+            return self.minimax(new_state, depth - 1, True, boards)

@@ -26,7 +26,7 @@ while running:
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             mouse_pos = pygame.mouse.get_pos()
             game.handle_button_click(mouse_pos)
-    if game.pacman_done(pellets):
+    if game.pacman_done():
         game.game_over = True
 
     keys = pygame.key.get_pressed()

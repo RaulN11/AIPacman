@@ -5,6 +5,7 @@ import pygame
 
 class Pacman(Player):
     def __init__(self, x, y, spritesheet):
+
         SPRITE_1 = pygame.transform.scale(
             spritesheet.image_at((503, 354, 16, 16), (0, 0, 0)),
             (SCALE_FACTOR, SCALE_FACTOR),
