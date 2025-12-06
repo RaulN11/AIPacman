@@ -919,16 +919,14 @@ class Game:
                     max_eval = eval_score
                     best_direction = direction
 
-                # Alpha-beta pruning
                 alpha = max(alpha, eval_score)
                 if beta <= alpha:
-                    break  # Beta cutoff - no need to check remaining moves
+                    break
 
             # Return direction at top level, score at deeper levels
             return best_direction if depth == 3 else max_eval
 
         else:
-            # Ghosts' turn - minimize score
             min_eval = float("inf")
 
             new_state = copy.deepcopy(state)
@@ -936,13 +934,11 @@ class Game:
             died = new_state.check_collisions()
 
             if died:
-                return -5000  # Heavy penalty for dying
+                return -5000
 
             eval_score = self.alphabeta(new_state, depth - 1, True, alpha, beta, boards)
             min_eval = min(min_eval, eval_score)
 
-            # Alpha-beta pruning
             beta = min(beta, eval_score)
-            # Note: We only simulate one ghost configuration, so no loop to prune
 
             return min_eval
