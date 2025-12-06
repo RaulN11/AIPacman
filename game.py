@@ -321,6 +321,8 @@ class Game:
                 self.pacman_reflex_move(boards)
             if self.pacman_mode == "minmax agent":
                 self.pacman_minimax_move(boards)
+            if self.pacman_mode == "abpruning agent":
+                self.pacman_alphabeta_move(boards)
 
         if keys[pygame.K_p]:
             self.show_paths = not self.show_paths
@@ -801,7 +803,6 @@ class Game:
                             20 / i
                         )  # closer normal self.pellets are weighted more
 
-            # Check if this move leads to a recently visited position
             if 0 <= test_y < len(boards) and 0 <= test_x < len(boards[0]):
                 test_pos = (test_x, test_y)
                 if test_pos in self.pacman.position_history[-5:]:
@@ -843,12 +844,11 @@ class Game:
     def minimax(self, state, depth, maximizing_player, boards):
         import copy
 
-        # Terminal conditions
         if depth == 0 or state.is_terminal():
             return state.evaluate()
 
         if maximizing_player:
-            # Pacman's turn - maximize score
+
             max_eval = float("-inf")
             best_direction = None
 
@@ -859,7 +859,6 @@ class Game:
                 new_state.apply_pacman_move(direction, boards)
                 new_pos = new_state.get_pacman_tile_pos()
 
-                # Skip if move didn't actually change position (hit wall)
                 if old_pos == new_pos:
                     continue
 
@@ -873,7 +872,65 @@ class Game:
             # Return direction at top level, score at deeper levels
             return best_direction if depth == 3 else max_eval
         else:
+            new_state = copy.deepcopy(state)
+            new_state.apply_ghost_moves_simple(boards)
+            died = new_state.check_collisions()
+
+            if died:
+                return -5000
+
+            return self.minimax(new_state, depth - 1, True, boards)
+
+    def pacman_alphabeta_move(self, boards):
+        state = GameState(self)
+        alpha = float("-inf")
+        beta = float("inf")
+
+        best_direction = self.alphabeta(state, 3, True, alpha, beta, boards)
+
+        if best_direction:
+            self.pacman.direction = best_direction
+
+    def alphabeta(self, state, depth, maximizing_player, alpha, beta, boards):
+        import copy
+
+        if depth == 0 or state.is_terminal():
+            return state.evaluate()
+
+        if maximizing_player:
+            max_eval = float("-inf")
+            best_direction = None
+
+            for direction in ["left", "right", "up", "down"]:
+                # Create new state with this move
+                new_state = copy.deepcopy(state)
+                old_pos = new_state.get_pacman_tile_pos()
+                new_state.apply_pacman_move(direction, boards)
+                new_pos = new_state.get_pacman_tile_pos()
+
+                if old_pos == new_pos:
+                    continue
+
+                eval_score = self.alphabeta(
+                    new_state, depth - 1, False, alpha, beta, boards
+                )
+
+                if eval_score > max_eval:
+                    max_eval = eval_score
+                    best_direction = direction
+
+                # Alpha-beta pruning
+                alpha = max(alpha, eval_score)
+                if beta <= alpha:
+                    break  # Beta cutoff - no need to check remaining moves
+
+            # Return direction at top level, score at deeper levels
+            return best_direction if depth == 3 else max_eval
+
+        else:
             # Ghosts' turn - minimize score
+            min_eval = float("inf")
+
             new_state = copy.deepcopy(state)
             new_state.apply_ghost_moves_simple(boards)
             died = new_state.check_collisions()
@@ -881,4 +938,11 @@ class Game:
             if died:
                 return -5000  # Heavy penalty for dying
 
-            return self.minimax(new_state, depth - 1, True, boards)
+            eval_score = self.alphabeta(new_state, depth - 1, True, alpha, beta, boards)
+            min_eval = min(min_eval, eval_score)
+
+            # Alpha-beta pruning
+            beta = min(beta, eval_score)
+            # Note: We only simulate one ghost configuration, so no loop to prune
+
+            return min_eval
